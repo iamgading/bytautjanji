@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InvitationEngine from '../../components/InvitationEngine.astro';
+import { BRAND } from '../../config/brand';
+import { DEMO_INVITATIONS } from '../../data/invitations';
+import { getThemeBySlug } from '../../data/themes';
+
+export function getStaticPaths() {
+  return DEMO_INVITATIONS.map((invitation) => ({
+    params: { slug: invitation.slug },
+    props: { invitation },
+  }));
+}
+
+const { invitation } = Astro.props;
+const theme = getThemeBySlug(invitation.themeSlug);
+
+if (!theme) {
+  throw new Error(`Theme not found for slug: ${invitation.themeSlug}`);
+}
+---
+
+<BaseLayout
+  title={`Undangan ${invitation.coupleDisplay} — ${theme.name} | ${BRAND.name}`}
+  description={`Undangan pernikahan ${invitation.coupleDisplay} (${invitation.weddingDateLabel}). Tema ${theme.name} oleh ${BRAND.name}.`}
+  ogImage={theme.ogImage}
+  themeBg={theme.tokens.bg}
+>
+  <InvitationEngine invitation={invitation} theme={theme} />
+</BaseLayout>

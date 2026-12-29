@@ -1,0 +1,583 @@
+---
+import { Check, ChevronDown } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import ThemeCard from '../components/ThemeCard.astro';
+import BotanicalAccent from '../components/BotanicalAccent.astro';
+import {
+  BRAND,
+  FAQ_ITEMS,
+  HIGHLIGHTS,
+  ORDER_STEPS,
+  PACKAGE_COMPARISON,
+  PRICING_TIERS,
+  TESTIMONIALS,
+  buildWhatsAppUrl,
+} from '../config/brand';
+import { THEMES } from '../data/themes';
+
+const waConsultUrl = buildWhatsAppUrl(
+  `Halo ${BRAND.name} (${BRAND.handle}), saya mau tanya-tanya soal undangan pernikahan digital.`
+);
+---
+
+<BaseLayout>
+  <Navbar activePath="/" />
+
+  <main>
+    <!-- HERO: Editorial Stationery Collage (Real Eucalyptus Photo + Real Cotton Paper + Mixed Photo & Art Cards) -->
+    <section class="cotton-paper relative overflow-hidden border-b border-[var(--color-hairline)] bg-[var(--color-ivory)]">
+      <!-- Real studio eucalyptus photograph seamlessly blended into cotton ivory paper -->
+      <BotanicalAccent
+        variant="right"
+        class="absolute -top-4 -right-6 h-52 w-44 opacity-50 sm:-right-2 sm:h-72 sm:w-60 sm:opacity-55"
+      />
+      <BotanicalAccent
+        variant="left"
+        class="absolute -bottom-10 -left-8 h-52 w-44 opacity-45 sm:-left-4 sm:h-68 sm:w-56 sm:opacity-48"
+      />
+
+      <div class="relative mx-auto grid max-w-5xl items-center gap-10 px-4 pt-11 pb-16 sm:px-6 md:grid-cols-12 md:gap-10 md:py-22">
+        <!-- Editorial Typography Column -->
+        <div class="text-center md:col-span-6 md:text-left">
+          <p class="text-[11px] font-medium tracking-[0.24em] text-[var(--color-terracotta)] uppercase">
+            Studio Undangan Digital · {BRAND.handle}
+          </p>
+
+          <h1 class="font-editorial mt-4 text-[44px] font-medium leading-[1.03] text-[var(--color-ink)] sm:text-[58px]">
+            Undangan akad &amp; resepsi yang terasa seperti <em class="font-normal italic text-[var(--color-sage-dark)]">surat cinta</em>.
+          </h1>
+
+          <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[var(--color-ink-soft)] md:mx-0 sm:text-[15px]">
+            Tersedia tema <strong>fotografi prewedding asli</strong> bergaya majalah, ilustrasi bunga cat air &amp; adat modern, hingga mini-adventure jalan-jalan ke pelaminan. Ringan dibuka di HP tamu, siap sebar dalam 24 jam.
+          </p>
+
+          <div class="mt-7 flex flex-col items-center gap-3.5 sm:flex-row sm:justify-center md:justify-start">
+            <a
+              href="#katalog"
+              class="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[var(--color-ink)] px-7 text-sm font-medium tracking-wide text-[var(--color-ivory)] transition-colors hover:bg-[var(--color-sage-dark)] sm:w-auto"
+            >
+              Jelajahi 8 Tema
+            </a>
+            <a
+              href="/demo/langkah-berdua?to=Budi+Santoso&preview=1"
+              class="inline-flex min-h-[44px] items-center gap-1.5 border-b border-[var(--color-ink)]/35 pb-0.5 text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-sage-dark)] hover:text-[var(--color-sage-dark)]"
+            >
+              <span>Coba Mini-Adventure</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <p class="mt-6 text-xs text-[var(--color-ink-soft)]">
+            Mulai Rp79.000 · Coba semua demo tanpa login · Termasuk alat link tamu massal
+          </p>
+        </div>
+
+        <!-- Tactile 3-Card Physical Stationery Collage (Real Photo Matboard + Watercolor + Mini-Adventure) -->
+        <div class="md:col-span-6">
+          <div class="relative mx-auto flex h-[340px] max-w-[350px] items-center justify-center sm:h-[420px] sm:max-w-[440px]">
+            <!-- Back-Left Card: Surya Kinfolk (Real Photography Framed Matboard) -->
+            <a
+              href="/demo/surya-kinfolk?to=Budi+Santoso&preview=1"
+              aria-label="Lihat demo tema fotografi asli Surya Kinfolk"
+              class="stationery-shadow group absolute left-1 top-8 z-10 w-[52%] -rotate-[5deg] overflow-hidden rounded-[4px] border border-[var(--color-hairline)] bg-[#FAF8F4] p-2.5 transition-transform duration-500 hover:z-30 hover:-translate-y-2 hover:-rotate-[2deg]"
+            >
+              <div class="text-center">
+                <p class="text-[7px] tracking-[0.2em] text-[#69625A] uppercase">Foto Asli</p>
+                <p class="font-editorial mt-0.5 text-base font-semibold leading-none text-[#23211E]">Laras &amp; Dimas</p>
+              </div>
+              <div class="mt-2 aspect-[3/4] w-full overflow-hidden border border-black/6 bg-white p-1">
+                <img
+                  src="/images/theme-surya-kinfolk.webp"
+                  alt="Foto prewedding asli tema Surya Kinfolk"
+                  fetchpriority="high"
+                  class="h-full w-full object-cover object-top"
+                />
+              </div>
+            </a>
+
+            <!-- Back-Right Card: Langkah Berdua -->
+            <a
+              href="/demo/langkah-berdua?to=Budi+Santoso&preview=1"
+              aria-label="Mainkan demo tema interaktif Langkah Berdua"
+              class="stationery-shadow group absolute right-1 top-10 z-10 w-[52%] rotate-[5deg] overflow-hidden rounded-[4px] border border-[var(--color-hairline)] bg-[var(--color-paper)] transition-transform duration-500 hover:z-30 hover:-translate-y-2 hover:rotate-[2deg]"
+            >
+              <div class="relative aspect-[3/4] w-full overflow-hidden">
+                <img
+                  src="/images/theme-langkah-berdua.webp"
+                  alt="Kartu undangan tema interaktif Langkah Berdua"
+                  fetchpriority="high"
+                  class="h-full w-full object-cover object-bottom"
+                />
+                <div class="pointer-events-none absolute inset-x-0 top-0 px-2 pt-4 text-center">
+                  <p class="text-[8px] tracking-[0.2em] text-[#6B6358] uppercase">Mini-Adventure</p>
+                  <p class="font-editorial mt-0.5 text-lg font-semibold leading-none text-[#28241F]">Senja &amp; Langit</p>
+                </div>
+              </div>
+            </a>
+
+            <!-- Center-Front Focal Stationery Card: Sekar Botanica -->
+            <a
+              href="/demo/sekar-botanica?to=Budi+Santoso&preview=1"
+              aria-label="Lihat demo tema Sekar Botanica"
+              class="stationery-shadow group relative z-20 w-[62%] overflow-hidden rounded-[4px] border border-[var(--color-hairline)] bg-[var(--color-paper)] transition-transform duration-500 hover:-translate-y-1.5"
+            >
+              <div class="relative aspect-[3/4] w-full overflow-hidden">
+                <img
+                  src="/images/theme-sekar-botanica.webp"
+                  alt="Kartu undangan tema Sekar Botanica"
+                  fetchpriority="high"
+                  class="h-full w-full object-cover object-bottom transition-transform duration-700 group-hover:scale-[1.02]"
+                />
+                <div class="pointer-events-none absolute inset-x-0 top-0 px-3 pt-5 text-center sm:pt-6">
+                  <p class="text-[9px] font-medium tracking-[0.22em] text-[#6D645B] uppercase">
+                    Undangan Pernikahan
+                  </p>
+                  <p class="font-editorial mt-1 text-2xl font-semibold leading-none text-[#2B2723] sm:text-3xl">
+                    Nadia &amp; Raka
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between border-t border-[var(--color-hairline)]/80 bg-[var(--color-paper)] px-3 py-2 text-[11px]">
+                <span class="font-medium text-[var(--color-ink)]">Sekar Botanica</span>
+                <span class="text-[var(--color-sage-dark)]">Buka Demo →</span>
+              </div>
+            </a>
+          </div>
+
+          <p class="mt-3 text-center text-[11px] text-[var(--color-ink-soft)]">
+            Sentuh salah satu kartu kertas di atas untuk mencoba demo langsung
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HIGHLIGHTS STRIP -->
+    <section class="border-b border-[var(--color-hairline)] bg-[var(--color-paper)]">
+      <div class="mx-auto grid max-w-5xl divide-y divide-[var(--color-hairline)] px-4 sm:px-6 md:grid-cols-3 md:divide-x md:divide-y-0">
+        {HIGHLIGHTS.map((item) => (
+          <div class="py-6 md:px-6 md:first:pl-0 md:last:pr-0">
+            <h2 class="font-editorial text-2xl font-semibold text-[var(--color-ink)]">
+              {item.title}
+            </h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-soft)]">
+              {item.detail}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- KATALOG 8 TEMA -->
+    <section id="katalog" class="mx-auto max-w-5xl px-4 py-14 sm:px-6 md:py-20">
+      <div class="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="text-[11px] font-medium tracking-[0.22em] text-[var(--color-terracotta)] uppercase">
+            Koleksi 8 Tema Pilihan
+          </p>
+          <h2 class="font-editorial mt-1 text-4xl font-semibold text-[var(--color-ink)] sm:text-5xl">
+            Foto Asli, Bunga Natural, hingga Interaktif
+          </h2>
+          <p class="mt-2 max-w-md text-sm text-[var(--color-ink-soft)]">
+            Buka salah satu demo lalu gunakan <strong>Ganti Tema</strong> atau <strong>Tes Nama</strong> di bagian atas untuk langsung melihat nama pasanganmu.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter kategori tema">
+          {[
+            { id: 'all', label: 'Semua (8)' },
+            { id: 'fotografi', label: 'Fotografi Asli' },
+            { id: 'floral', label: 'Floral Natural' },
+            { id: 'adat', label: 'Adat Modern' },
+            { id: 'animasi', label: 'Ilustrasi AI' },
+            { id: 'interaktif', label: 'Mini-Adventure' },
+          ].map((tab, idx) => (
+            <button
+              type="button"
+              data-filter-btn={tab.id}
+              class:list={[
+                'min-h-[38px] rounded-full px-4 text-xs font-medium transition-colors',
+                idx === 0
+                  ? 'bg-[var(--color-ink)] text-[var(--color-ivory)]'
+                  : 'border border-[var(--color-hairline)] bg-[var(--color-paper)] text-[var(--color-ink-soft)] hover:border-[var(--color-ink)]/40 hover:text-[var(--color-ink)]',
+              ]}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {THEMES.map((theme) => (
+          <ThemeCard theme={theme} />
+        ))}
+      </div>
+    </section>
+
+    <!-- SPOTLIGHT: MINI-ADVENTURE (Warm Editorial Linen + Fine-Line Botanical, No Heavy Black Block) -->
+    <section id="mini-game" class="relative overflow-hidden border-y border-[var(--color-hairline)] bg-[var(--color-linen)]">
+      <BotanicalAccent
+        variant="right"
+        class="absolute -top-6 -right-10 h-56 w-48 opacity-22 sm:right-2 sm:h-72 sm:w-60"
+      />
+
+      <div class="relative mx-auto grid max-w-5xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-12 md:py-20">
+        <div class="reveal md:col-span-7">
+          <p class="text-[11px] font-medium tracking-[0.22em] text-[var(--color-terracotta)] uppercase">
+            Edisi Interaktif · Beda dari Template Biasa
+          </p>
+          <h2 class="font-editorial mt-2 text-4xl font-medium leading-tight text-[var(--color-ink)] sm:text-5xl">
+            Tamu bisa bermain <em class="italic text-[var(--color-sage-dark)]">Mini-Adventure</em> menuju pelaminan.
+          </h2>
+          <p class="mt-3.5 max-w-lg text-sm leading-relaxed text-[var(--color-ink-soft)]">
+            Di tema <strong>Langkah Berdua</strong>, tamu menggerakkan karakter pengantin berjalan melewati 3 pos kisah cinta sampai gapura pelaminan. Tetap ramah untuk orang tua karena tersedia tombol <em>Lewati ↓</em> langsung ke jadwal acara.
+          </p>
+
+          <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a
+              href="/demo/langkah-berdua?to=Budi+Santoso&preview=1"
+              class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--color-sage)] px-6 text-sm font-medium text-[var(--color-ivory)] transition-colors hover:bg-[var(--color-sage-dark)]"
+            >
+              Mainkan Demo Sekarang
+            </a>
+            <a
+              href="/alat-tamu"
+              class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[var(--color-ink)]/20 bg-[var(--color-paper)] px-6 text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink)]"
+            >
+              Coba Generator Link Tamu
+            </a>
+          </div>
+        </div>
+
+        <div class="reveal md:col-span-5">
+          <a
+            href="/demo/langkah-berdua?to=Budi+Santoso&preview=1"
+            class="stationery-shadow group block overflow-hidden rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-paper)]"
+          >
+            <img
+              src="/images/theme-langkah-berdua.webp"
+              alt="Ilustrasi tema interaktif Langkah Berdua"
+              loading="lazy"
+              class="aspect-[4/3] w-full object-cover object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <div class="flex items-center justify-between px-4 py-3 text-xs">
+              <span class="font-medium text-[var(--color-ink)]">Langkah Berdua · Senja &amp; Langit</span>
+              <span class="font-medium text-[var(--color-sage-dark)]">Mainkan →</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROSES TRANSFORMASI: FOTO BIASA -> ILUSTRASI EDITORIAL + 3 LANGKAH PESAN -->
+    <section id="cara-pesan" class="relative overflow-hidden border-b border-[var(--color-hairline)] bg-[var(--color-paper)]">
+      <div class="mx-auto max-w-5xl px-4 py-14 sm:px-6 md:py-20">
+        <div class="reveal grid items-center gap-8 border-b border-[var(--color-hairline)] pb-12 md:grid-cols-12">
+          <div class="md:col-span-7">
+            <p class="text-[11px] font-medium tracking-[0.22em] text-[var(--color-terracotta)] uppercase">
+              Tanpa Ribet Prewedding Mahal
+            </p>
+            <h2 class="font-editorial mt-1.5 text-4xl font-medium text-[var(--color-ink)] sm:text-5xl">
+              Dari foto kasual menjadi <em class="italic">ilustrasi kertas</em> yang hangat.
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">
+              Cukup kirim 1–2 foto jelas berdua (atau terpisah) dan sebutkan referensi busana akad atau adatnya. Kami padukan dengan bingkai bunga cat air, gunungan Jawa, atau karakter storybook agar serasi dan sopan dilihat keluarga besar.
+            </p>
+          </div>
+          <div class="md:col-span-5">
+            <div class="stationery-shadow overflow-hidden rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-ivory)]">
+              <img
+                src="/images/gallery-cincin-melati.webp"
+                alt="Detail gaya lukisan cat air editorial TautJanji"
+                loading="lazy"
+                class="h-44 w-full object-cover"
+              />
+              <div class="flex items-center justify-between px-4 py-3 text-xs">
+                <span class="text-[var(--color-ink)]">Gaya Lukisan Cat Air Editorial</span>
+                <span class="text-[var(--color-ink-soft)]">Siap 24–48 jam</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-12">
+          <p class="text-[11px] font-medium tracking-[0.22em] text-[var(--color-terracotta)] uppercase">
+            Cara Pesan — 3 Langkah Ringkas
+          </p>
+          <div class="mt-6 grid gap-8 md:grid-cols-3">
+            {ORDER_STEPS.map((item) => (
+              <div class="reveal border-t border-[var(--color-hairline)] pt-5">
+                <span class="font-editorial text-3xl font-medium text-[var(--color-terracotta)]">
+                  {item.step}
+                </span>
+                <h3 class="font-editorial mt-2 text-2xl font-semibold text-[var(--color-ink)]">
+                  {item.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--color-ink-soft)]">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAKET HARGA + TABEL PERBANDINGAN -->
+    <section id="harga" class="mx-auto max-w-5xl px-4 py-14 sm:px-6 md:py-20">
+      <div class="reveal text-center">
+        <p class="text-[11px] font-medium tracking-[0.22em] text-[var(--color-terracotta)] uppercase">
+          Paket Transparan
+        </p>
+        <h2 class="font-editorial mt-1 text-4xl font-semibold text-[var(--color-ink)] sm:text-5xl">
+          Sesuaikan dengan Kebutuhan Acaramu
+        </h2>
+        <p class="mx-auto mt-2 max-w-md text-sm text-[var(--color-ink-soft)]">
+          Sekali bayar tanpa biaya tersembunyi. Semua paket sudah termasuk nama tamu tanpa batas dan amplop digital.
+        </p>
+      </div>
+
+      <div class="mt-9 grid gap-5 md:grid-cols-3 md:items-stretch">
+        {PRICING_TIERS.map((tier) => (
+          <article
+            class:list={[
+              'reveal flex flex-col rounded-2xl border p-6',
+              tier.featured
+                ? 'border-[var(--color-olive-deep)] bg-[var(--color-olive-deep)] text-[#FAF7F2]'
+                : 'border-[var(--color-hairline)] bg-[var(--color-paper)] text-[var(--color-ink)]',
+            ]}
+          >
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-editorial text-2xl font-semibold">{tier.name}</h3>
+              {tier.badge && (
+                <span
+                  class:list={[
+                    'rounded-full px-3 py-1 text-[10px] font-medium tracking-wide',
+                    tier.featured
+                      ? 'bg-[#FAF7F2]/16 text-[#FAF7F2]'
+                      : 'bg-[var(--color-linen)] text-[var(--color-ink)]',
+                  ]}
+                >
+                  {tier.badge}
+                </span>
+              )}
+            </div>
+
+            <p class="font-editorial mt-3 text-4xl font-semibold">{tier.priceLabel}</p>
+            <p class:list={['mt-1 text-xs', tier.featured ? 'text-[#FAF7F2]/75' : 'text-[var(--color-ink-soft)]']}>
+              {tier.delivery}
+            </p>
+            <p class:list={['mt-3 text-xs leading-relaxed', tier.featured ? 'text-[#FAF7F2]/88' : 'text-[var(--color-ink-soft)]']}>
+              {tier.tagline}
+            </p>
+
+            <ul class="mt-6 flex-1 space-y-2.5 border-t border-current/12 pt-5 text-xs">
+              {tier.features.map((feat) => (
+                <li class="flex items-start gap-2.5">
+                  <Check
+                    class:list={['mt-0.5 h-4 w-4 shrink-0', tier.featured ? 'text-[#C6D9C1]' : 'text-[var(--color-sage)]']}
+                    stroke-width={1.8}
+                  />
+                  <span class={tier.featured ? 'text-[#FAF7F2]/92' : 'text-[var(--color-ink)]'}>
+                    {feat}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href={`/pesan?paket=${tier.id}`}
+              class:list={[
+                'mt-7 inline-flex min-h-[46px] w-full items-center justify-center rounded-full px-5 text-xs font-medium tracking-wide transition-opacity hover:opacity-90',
+                tier.featured
+                  ? 'bg-[#FAF7F2] text-[#23201C]'
+                  : 'bg-[var(--color-ink)] text-[var(--color-ivory)]',
+              ]}
+            >
+              {tier.ctaText}
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <!-- Compact Scannable Package Comparison Table -->
+      <div class="reveal no-scrollbar mt-10 overflow-x-auto rounded-2xl border border-[var(--color-hairline)] bg-[var(--color-paper)]">
+        <table class="w-full min-w-[520px] border-collapse text-left text-xs">
+          <thead>
+            <tr class="border-b border-[var(--color-hairline)] bg-[var(--color-linen)]/60 text-[var(--color-ink)]">
+              <th class="px-4 py-3.5 font-semibold">Perbandingan Cepat</th>
+              <th class="px-4 py-3.5 font-semibold">Basic (Rp79rb)</th>
+              <th class="px-4 py-3.5 font-semibold text-[var(--color-sage-dark)]">Signature (Rp179rb)</th>
+              <th class="px-4 py-3.5 font-semibold">Eksklusif (Rp349rb)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--color-hairline)]">
+            {PACKAGE_COMPARISON.map((row) => (
+              <tr>
+                <td class="px-4 py-3 font-medium text-[var(--color-ink)]">{row.feature}</td>
+                <td class="px-4 py-3 text-[var(--color-ink-soft)]">{row.basic}</td>
+                <td class="px-4 py-3 font-medium text-[var(--color-ink)]">{row.signature}</td>
+                <td class="px-4 py-3 text-[var(--color-ink-soft)]">{row.eksklusif}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TESTIMONI PASANGAN -->
+    <section class="border-t border-[var(--color-hairline)] bg-[var(--color-linen)]/55">
+      <div class="mx-auto max-w-5xl px-4 py-14 sm:px-6 md:py-20">
+        <div class="reveal text-center">
+          <p class="text-[11px] font-medium tracking-[0.22em] text-[var(--color-terracotta)] uppercase">
+            Kesan Pasangan
+          </p>
+          <h2 class="font-editorial mt-1 text-4xl font-semibold text-[var(--color-ink)]">
+            Nyaman di Layar Pengantin &amp; Tamu
+          </h2>
+        </div>
+
+        <div class="mt-8 grid gap-5 md:grid-cols-3">
+          {TESTIMONIALS.map((item) => (
+            <figure class="reveal flex flex-col justify-between rounded-2xl border border-[var(--color-hairline)] bg-[var(--color-paper)] p-6">
+              <blockquote class="text-xs leading-relaxed text-[var(--color-ink)] sm:text-sm">
+                “{item.quote}”
+              </blockquote>
+              <figcaption class="mt-5 border-t border-[var(--color-hairline)] pt-3.5">
+                <p class="font-editorial text-xl font-semibold text-[var(--color-ink)]">{item.couple}</p>
+                <p class="text-[11px] text-[var(--color-ink-soft)]">{item.city} · {item.themeUsed}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="border-t border-[var(--color-hairline)] bg-[var(--color-paper)]">
+      <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+        <div class="reveal text-center">
+          <p class="text-[11px] font-medium tracking-[0.22em] text-[var(--color-terracotta)] uppercase">
+            Tanya Jawab
+          </p>
+          <h2 class="font-editorial mt-1 text-4xl font-semibold text-[var(--color-ink)]">
+            Hal yang Sering Ditanyakan
+          </h2>
+        </div>
+
+        <div class="mt-8 divide-y divide-[var(--color-hairline)] border-y border-[var(--color-hairline)]">
+          {FAQ_ITEMS.map((item) => (
+            <details class="group py-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-1 text-left text-sm font-medium text-[var(--color-ink)]">
+                <span>{item.question}</span>
+                <ChevronDown
+                  class="faq-chevron h-4 w-4 shrink-0 text-[var(--color-ink-soft)] transition-transform duration-200"
+                  stroke-width={1.6}
+                />
+              </summary>
+              <p class="pt-2.5 pr-6 text-xs leading-relaxed text-[var(--color-ink-soft)] sm:text-sm">
+                {item.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING CTA -->
+    <section class="relative overflow-hidden border-t border-[var(--color-hairline)] bg-[var(--color-linen)]/75">
+      <BotanicalAccent
+        variant="left"
+        class="absolute -bottom-8 -left-10 h-48 w-40 opacity-22"
+      />
+      <div class="relative mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 md:py-22">
+        <h2 class="font-editorial text-4xl font-medium text-[var(--color-ink)] sm:text-5xl">
+          Siap merangkai undangan <em class="italic text-[var(--color-sage-dark)]">hari bahagiamu</em>?
+        </h2>
+        <p class="mx-auto mt-3 max-w-md text-sm text-[var(--color-ink-soft)]">
+          Ceritakan konsep akad dan resepsimu — gratis konsultasi tema, gaya ilustrasi, dan ide mini-adventure sebelum memesan.
+        </p>
+        <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+          <a
+            href="/pesan"
+            class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--color-ink)] px-7 text-sm font-medium text-[var(--color-ivory)] transition-colors hover:bg-[var(--color-sage-dark)]"
+          >
+            Mulai Isi Form Pesan
+          </a>
+          <a
+            href={waConsultUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[var(--color-ink)]/20 bg-[var(--color-paper)] px-6 text-sm font-medium text-[var(--color-ink)] hover:border-[var(--color-ink)]"
+          >
+            Chat Admin di WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[var(--color-hairline)] bg-[var(--color-ivory)]">
+    <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 py-8 text-xs text-[var(--color-ink-soft)] sm:flex-row sm:px-6">
+      <div class="flex items-baseline gap-2">
+        <span class="font-editorial text-xl font-semibold text-[var(--color-ink)]">{BRAND.name}</span>
+        <span>· {BRAND.handle}</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="/alat-tamu" class="hover:text-[var(--color-ink)]">Alat Link Tamu</a>
+        <a href={BRAND.instagramUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-ink)]">
+          Instagram
+        </a>
+        <a href={BRAND.tiktokUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-ink)]">
+          TikTok
+        </a>
+        <a href="/pesan" class="hover:text-[var(--color-ink)]">Pesan</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Official Round WhatsApp Floating Icon (Simple, Clean Hover/Tap Effect) -->
+  <a
+    id="floating-wa-btn"
+    href={waConsultUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Konsultasi via WhatsApp"
+    title="Chat WhatsApp TautJanji"
+    class="fixed right-4 bottom-4 z-30 inline-flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.32)] transition-transform duration-200 hover:scale-105 active:scale-95"
+  >
+    <svg class="h-6 w-6 fill-current" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16.01 3.2c-7.07 0-12.8 5.72-12.8 12.78 0 2.25.59 4.45 1.71 6.39L3.1 28.8l6.6-1.73a12.76 12.76 0 006.31 1.66h.01c7.06 0 12.8-5.73 12.8-12.79 0-3.42-1.33-6.63-3.75-9.04a12.72 12.72 0 00-9.06-3.7zm0 23.36h-.01a10.6 10.6 0 01-5.4-1.48l-.39-.23-3.92 1.03 1.05-3.82-.25-.4a10.56 10.56 0 01-1.63-5.67c0-5.85 4.76-10.6 10.62-10.6 2.83 0 5.5 1.1 7.5 3.1a10.54 10.54 0 013.11 7.51c0 5.85-4.77 10.56-10.68 10.56zm5.82-7.94c-.32-.16-1.88-.93-2.18-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1.01 1.24-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.35.53 1.81.67.76.24 1.46.21 2.01.13.61-.09 1.88-.77 2.15-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37z" />
+    </svg>
+  </a>
+
+  <script>
+    import { trackEvent } from '../lib/analytics';
+
+    document.getElementById('floating-wa-btn')?.addEventListener('click', () => {
+      trackEvent('ContactWhatsApp', { placement: 'floating_button' });
+    });
+
+    // Catalog category filter
+    const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
+    const themeCards = document.querySelectorAll<HTMLElement>('[data-theme-card]');
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filterBtn || 'all';
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'min-h-[38px] rounded-full px-4 text-xs font-medium transition-colors bg-[var(--color-ink)] text-[var(--color-ivory)]'
+            : 'min-h-[38px] rounded-full px-4 text-xs font-medium transition-colors border border-[var(--color-hairline)] bg-[var(--color-paper)] text-[var(--color-ink-soft)] hover:border-[var(--color-ink)]/40 hover:text-[var(--color-ink)]';
+        });
+
+        themeCards.forEach((card) => {
+          const match = selected === 'all' || card.dataset.category === selected;
+          card.classList.toggle('hidden', !match);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

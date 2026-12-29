@@ -1,0 +1,181 @@
+---
+import { Menu, X } from '@lucide/astro';
+import { BRAND, buildWhatsAppUrl } from '../config/brand';
+
+interface Props {
+  activePath?: string;
+}
+
+const { activePath = '/' } = Astro.props;
+
+const waNavUrl = buildWhatsAppUrl(
+  `Halo ${BRAND.name} (${BRAND.handle}), saya mau konsultasi soal undangan pernikahan digital.`
+);
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--color-hairline)]/85 bg-[var(--color-ivory)]/94 backdrop-blur-md">
+  <div class="mx-auto flex h-[60px] max-w-5xl items-center justify-between px-4 sm:px-6 md:h-16">
+    <!-- Left Wordmark -->
+    <a href="/" class="flex items-baseline gap-2.5 focus:outline-none">
+      <span class="font-editorial text-[26px] font-semibold leading-none tracking-tight text-[var(--color-ink)]">
+        {BRAND.name}
+      </span>
+      <span class="hidden text-xs text-[var(--color-ink-soft)] sm:inline">
+        {BRAND.handle}
+      </span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden items-center gap-7 text-sm text-[var(--color-ink-soft)] md:flex" aria-label="Navigasi utama">
+      <a href="/#katalog" class="transition-colors hover:text-[var(--color-ink)]">Koleksi 8 Tema</a>
+      <a href="/#mini-game" class="transition-colors hover:text-[var(--color-ink)]">Mini-Adventure</a>
+      <a
+        href="/alat-tamu"
+        class:list={[
+          'transition-colors hover:text-[var(--color-ink)]',
+          activePath === '/alat-tamu' && 'font-medium text-[var(--color-ink)]',
+        ]}
+      >
+        Alat Link Tamu
+      </a>
+      <a href="/#harga" class="transition-colors hover:text-[var(--color-ink)]">Paket Harga</a>
+      <a href="/#faq" class="transition-colors hover:text-[var(--color-ink)]">FAQ</a>
+    </nav>
+
+    <!-- Desktop CTA -->
+    <div class="hidden items-center md:flex">
+      <a
+        href={activePath === '/pesan' ? '/#katalog' : '/pesan'}
+        class="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[var(--color-ink)] px-5 py-2 text-xs font-medium tracking-wide text-[var(--color-ivory)] transition-colors hover:bg-[var(--color-sage-dark)]"
+      >
+        {activePath === '/pesan' ? 'Lihat Tema' : 'Pesan Undangan'}
+      </a>
+    </div>
+
+    <!-- Mobile Ultra-Clean Hamburger Button (Lucide Menu icon) -->
+    <button
+      id="mobile-menu-open"
+      type="button"
+      aria-label="Buka menu navigasi"
+      aria-expanded="false"
+      aria-controls="mobile-drawer"
+      class="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-ink)] transition-colors hover:bg-[var(--color-linen)] md:hidden"
+    >
+      <Menu class="h-5 w-5" stroke-width={1.5} />
+    </button>
+  </div>
+</header>
+
+<!-- Editorial Mobile Slide-Over Drawer -->
+<div
+  id="mobile-drawer"
+  class="fixed inset-0 z-50 hidden md:hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menu navigasi TautJanji"
+>
+  <div
+    id="mobile-drawer-backdrop"
+    class="drawer-backdrop absolute inset-0 bg-[#23201C]/35 opacity-0 backdrop-blur-[2px]"
+  ></div>
+
+  <aside
+    id="mobile-drawer-panel"
+    class="drawer-panel cotton-paper absolute top-0 right-0 flex h-full w-[82%] max-w-[320px] translate-x-full flex-col justify-between border-l border-[var(--color-hairline)] bg-[var(--color-ivory)] px-6 py-5 shadow-2xl"
+  >
+    <div>
+      <div class="flex items-center justify-between border-b border-[var(--color-hairline)] pb-4">
+        <div>
+          <p class="font-editorial text-2xl font-semibold leading-none text-[var(--color-ink)]">{BRAND.name}</p>
+          <p class="mt-1 text-[11px] text-[var(--color-ink-soft)]">{BRAND.handle}</p>
+        </div>
+        <button
+          id="mobile-menu-close"
+          type="button"
+          aria-label="Tutup menu"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--color-ink-soft)] transition-colors hover:bg-[var(--color-linen)] hover:text-[var(--color-ink)]"
+        >
+          <X class="h-5 w-5" stroke-width={1.5} />
+        </button>
+      </div>
+
+      <nav class="mt-6 flex flex-col divide-y divide-[var(--color-hairline)]/70" aria-label="Menu mobile">
+        <a href="/#katalog" data-drawer-link class="py-3.5 font-editorial text-2xl font-medium text-[var(--color-ink)]">
+          Koleksi 8 Tema
+        </a>
+        <a href="/#mini-game" data-drawer-link class="py-3.5 font-editorial text-2xl font-medium text-[var(--color-ink)]">
+          Mini-Adventure
+        </a>
+        <a href="/alat-tamu" data-drawer-link class="py-3.5 font-editorial text-2xl font-medium text-[var(--color-ink)]">
+          Alat Link Tamu
+        </a>
+        <a href="/#harga" data-drawer-link class="py-3.5 font-editorial text-2xl font-medium text-[var(--color-ink)]">
+          Paket Harga
+        </a>
+        <a href="/#faq" data-drawer-link class="py-3.5 font-editorial text-2xl font-medium text-[var(--color-ink)]">
+          Tanya Jawab
+        </a>
+      </nav>
+    </div>
+
+    <div class="space-y-3 border-t border-[var(--color-hairline)] pt-5">
+      <a
+        href="/pesan"
+        data-drawer-link
+        class="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[var(--color-sage)] px-5 text-sm font-medium text-[var(--color-ivory)] transition-colors hover:bg-[var(--color-sage-dark)]"
+      >
+        Pesan Undangan
+      </a>
+      <a
+        href={waNavUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-[42px] w-full items-center justify-center rounded-full border border-[var(--color-hairline)] bg-[var(--color-paper)] px-5 text-xs font-medium text-[var(--color-ink)]"
+      >
+        Konsultasi via WhatsApp
+      </a>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const openBtn = document.getElementById('mobile-menu-open');
+  const closeBtn = document.getElementById('mobile-menu-close');
+  const drawer = document.getElementById('mobile-drawer');
+  const backdrop = document.getElementById('mobile-drawer-backdrop');
+  const panel = document.getElementById('mobile-drawer-panel');
+  const drawerLinks = document.querySelectorAll('[data-drawer-link]');
+
+  const openDrawer = () => {
+    if (!drawer || !backdrop || !panel) return;
+    drawer.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    openBtn?.setAttribute('aria-expanded', 'true');
+    window.requestAnimationFrame(() => {
+      backdrop.classList.remove('opacity-0');
+      panel.classList.remove('translate-x-full');
+    });
+  };
+
+  const closeDrawer = () => {
+    if (!drawer || !backdrop || !panel) return;
+    backdrop.classList.add('opacity-0');
+    panel.classList.add('translate-x-full');
+    document.body.style.overflow = '';
+    openBtn?.setAttribute('aria-expanded', 'false');
+    window.setTimeout(() => {
+      drawer.classList.add('hidden');
+    }, 300);
+  };
+
+  openBtn?.addEventListener('click', openDrawer);
+  closeBtn?.addEventListener('click', closeDrawer);
+  backdrop?.addEventListener('click', closeDrawer);
+  drawerLinks.forEach((link) => link.addEventListener('click', closeDrawer));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
+      closeDrawer();
+    }
+  });
+</script>

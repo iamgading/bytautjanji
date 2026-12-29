@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-ivory: #FAF7F2;
+  --color-linen: #F2ECE2;
+  --color-linen-deep: #EAE2D4;
+  --color-paper: #FFFDF9;
+  --color-ink: #23201C;
+  --color-ink-soft: #635B52;
+  --color-sage: #5A6D57;
+  --color-sage-dark: #455642;
+  --color-olive-deep: #344033;
+  --color-terracotta: #9E5C45;
+  --color-hairline: #E4DBC9;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Tactile physical paper shadow for stationery collage */
+.stationery-shadow {
+  box-shadow:
+    0 1px 2px rgba(35, 32, 28, 0.05),
+    0 12px 28px -8px rgba(45, 36, 26, 0.12),
+    0 24px 48px -18px rgba(45, 36, 26, 0.08);
+}
+
+/* Subtle 300gsm cotton paper grain overlay (zero external network request) */
+.cotton-paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Soft radial feather mask so real studio botanical photography melts seamlessly into cotton paper */
+.botanical-mask {
+  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 58%, transparent 100%);
+}
+
+/* Smooth GPU-only reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Whisper-quiet botanical breeze sway (GPU-only, 0 JS) */
+@keyframes swayBreeze {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2.4deg) translate3d(-3px, 4px, 0);
+  }
+}
+
+@keyframes swayBreezeSlow {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-2.2deg) translate3d(3px, -3px, 0);
+  }
+}
+
+.botanical-sway {
+  transform-origin: 92% 8%;
+  animation: swayBreeze 9.5s ease-in-out infinite;
+}
+
+.botanical-sway-slow {
+  transform-origin: 8% 92%;
+  animation: swayBreezeSlow 11.5s ease-in-out infinite;
+}
+
+/* Mobile Hamburger Slide-Over Drawer */
+.drawer-backdrop {
+  transition: opacity 0.28s ease;
+}
+
+.drawer-panel {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Details accordion smooth chevron */
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+/* Hide scrollbar track cleanly when scrolling horizontally */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .botanical-sway,
+  .botanical-sway-slow,
+  .drawer-backdrop,
+  .drawer-panel {
+    animation: none !important;
+    transition: none !important;
+  }
+}

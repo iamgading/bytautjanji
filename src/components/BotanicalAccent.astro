@@ -1,0 +1,23 @@
+---
+interface Props {
+  variant?: 'left' | 'right';
+  class?: string;
+}
+
+const { variant = 'right', class: className = '' } = Astro.props;
+---
+
+<img
+  src="/images/botanical-eucalyptus.webp"
+  alt=""
+  aria-hidden="true"
+  loading="eager"
+  decoding="async"
+  class:list={[
+    'pointer-events-none select-none object-contain mix-blend-multiply botanical-mask',
+    variant === 'right'
+      ? 'botanical-sway -scale-x-100 -rotate-12'
+      : 'botanical-sway-slow rotate-12',
+    className,
+  ]}
+/>

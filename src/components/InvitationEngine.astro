@@ -1,0 +1,1313 @@
+---
+import { Calendar, ChevronLeft, Flower2, MailOpen, MapPin, Music, VolumeX } from '@lucide/astro';
+import { BRAND } from '../config/brand';
+import type { InvitationData } from '../data/invitations';
+import { THEMES, type ThemeMeta } from '../data/themes';
+import MiniAdventure from './MiniAdventure.astro';
+
+interface Props {
+  invitation: InvitationData;
+  theme: ThemeMeta;
+  isClientMode?: boolean;
+}
+
+const { invitation, theme, isClientMode = false } = Astro.props;
+const t = theme.tokens;
+const isMatboard = theme.layoutStyle === 'matboard';
+
+function buildGoogleCalendarUrl(event: InvitationData['events'][number]): string {
+  const title = `${event.label} — ${invitation.coupleDisplay}`;
+  const details = `Undangan pernikahan ${invitation.coupleDisplay} (${BRAND.name}).`;
+  const location = `${event.venueName}, ${event.venueAddress}`;
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${event.calendarStart}/${event.calendarEnd}`,
+    details,
+    location,
+    ctz: 'Asia/Jakarta',
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+const themeVars = [
+  `--inv-bg: ${t.bg}`,
+  `--inv-bg-soft: ${t.bgSoft}`,
+  `--inv-surface: ${t.surface}`,
+  `--inv-text: ${t.text}`,
+  `--inv-muted: ${t.muted}`,
+  `--inv-accent: ${t.accent}`,
+  `--inv-accent-text: ${t.accentText}`,
+  `--inv-accent-soft: ${t.accentSoft}`,
+  `--inv-border: ${t.border}`,
+  `--inv-ornament: ${t.ornament}`,
+].join('; ');
+---
+
+<div
+  id="invitation-root"
+  data-slug={invitation.slug}
+  data-theme-slug={theme.slug}
+  data-client-mode={isClientMode ? '1' : '0'}
+  data-wedding-iso={invitation.weddingDateISO}
+  data-default-couple={invitation.coupleDisplay}
+  data-music-title={invitation.musicTitle}
+  style={themeVars}
+  class="min-h-dvh bg-[var(--inv-bg-soft)] text-[var(--inv-text)]"
+>
+  <!-- Preview-Only Bar (hanya tampil di /demo/* saat ?preview=1; nonaktif total di /u/* klien) -->
+  {!isClientMode && (
+  <div
+    id="preview-bar"
+    class="fixed inset-x-0 top-0 z-50 hidden border-b border-black/10 bg-[#23201C]/95 px-3 py-2 text-[#FAF7F2] backdrop-blur-md"
+  >
+    <div class="mx-auto flex max-w-[480px] items-center justify-between gap-1.5 text-xs">
+      <a
+        href="/#katalog"
+        aria-label="Kembali ke katalog"
+        class="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full px-2 text-[#FAF7F2]/85 transition-colors hover:bg-white/10 hover:text-white"
+      >
+        <ChevronLeft class="h-3.5 w-3.5" stroke-width={1.75} />
+        <span class="hidden sm:inline">Katalog</span>
+      </a>
+
+      <select
+        id="preview-theme-switcher"
+        aria-label="Ganti tema demo"
+        class="h-[34px] min-w-0 flex-1 max-w-[160px] truncate rounded-full border border-white/20 bg-[#2F2A25] px-2.5 py-0 text-[11px] leading-none font-medium text-[#FAF7F2] focus:border-white focus:outline-none"
+      >
+        {THEMES.map((item) => (
+          <option value={item.slug} selected={item.slug === theme.slug}>
+            {item.name}
+          </option>
+        ))}
+      </select>
+
+      <button
+        id="toggle-personalize-btn"
+        type="button"
+        class="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border border-white/20 px-2.5 text-[11px] font-medium text-[#FAF7F2] transition-colors hover:bg-white/10"
+      >
+        <span>Tes Nama</span>
+      </button>
+
+      <a
+        href={`/pesan?tema=${theme.slug}&paket=${theme.recommendedTier}`}
+        class="inline-flex min-h-[34px] shrink-0 items-center justify-center rounded-full bg-[#FAF7F2] px-3 text-[11px] font-semibold text-[#23201C] transition-opacity hover:opacity-90"
+      >
+        Pakai Tema
+      </a>
+    </div>
+
+    <!-- Panel Tes Nama Pasangan & Tamu -->
+    <div id="personalize-panel" class="mx-auto mt-2 hidden max-w-[480px] border-t border-white/15 pt-2.5 pb-1">
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block">
+          <span class="mb-1 block text-[10px] tracking-wide text-white/70 uppercase">Nama Pasangan</span>
+          <input
+            id="preview-couple-input"
+            type="text"
+            placeholder="Mis: Rina & Dimas"
+            class="w-full rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-white/45 focus:border-white focus:outline-none"
+          />
+        </label>
+        <label class="block">
+          <span class="mb-1 block text-[10px] tracking-wide text-white/70 uppercase">Nama Tamu (?to=)</span>
+          <input
+            id="preview-guest-input"
+            type="text"
+            placeholder="Mis: Budi Santoso"
+            class="w-full rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-white/45 focus:border-white focus:outline-none"
+          />
+        </label>
+      </div>
+    </div>
+  </div>
+  )}
+
+  <!-- FULL-SCREEN COVER / ENVELOPE OVERLAY -->
+  <section
+    id="cover-screen"
+    aria-label="Sampul Undangan"
+    class="fixed inset-0 z-40 flex items-center justify-center bg-[var(--inv-bg-soft)] transition-opacity duration-350"
+  >
+    {isMatboard ? (
+      <!-- Framed Matboard Editorial Cover for Real Photography -->
+      <div class="cotton-paper relative flex h-full w-full max-w-[480px] flex-col justify-between overflow-hidden bg-[var(--inv-bg)] px-6 pt-16 pb-8 shadow-2xl">
+        <div id="cover-header" class="text-center transition-[padding] duration-200">
+          <p class="text-[10px] font-medium tracking-[0.26em] text-[var(--inv-muted)] uppercase">
+            {invitation.coverLabel}
+          </p>
+          <h1
+            data-couple-text
+            class="font-editorial mt-2 text-5xl font-semibold leading-[1.02] text-[var(--inv-text)]"
+          >
+            {invitation.coupleDisplay}
+          </h1>
+          <p class="mt-2 text-xs tracking-[0.14em] text-[var(--inv-muted)] uppercase">
+            {invitation.weddingDateLabel}
+          </p>
+        </div>
+
+        <div class="my-4 flex flex-1 items-center justify-center overflow-hidden">
+          <div class="stationery-shadow h-full max-h-[370px] w-full max-w-[290px] rounded-[4px] border border-[var(--inv-border)] bg-white p-2.5">
+            <img
+              src={theme.coverImage}
+              alt={`Foto pasangan ${invitation.coupleDisplay}`}
+              fetchpriority="high"
+              class="h-full w-full object-cover object-top"
+            />
+          </div>
+        </div>
+
+        <div class="text-center">
+          <div class="mx-auto max-w-xs rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] px-5 py-4">
+            <p class="text-[11px] text-[var(--inv-muted)]">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+            <p
+              id="cover-guest-name"
+              class="font-editorial mt-1 text-2xl font-semibold leading-tight text-[var(--inv-text)]"
+            >
+              Tamu Undangan
+            </p>
+            <button
+              id="open-invitation-btn"
+              type="button"
+              class="mt-3.5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[var(--inv-accent)] px-6 text-sm font-medium tracking-wide text-[var(--inv-accent-text)] transition-transform active:scale-[0.98]"
+            >
+              <MailOpen class="h-4 w-4" stroke-width={1.6} />
+              <span>Buka Undangan</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div class="relative flex h-full w-full max-w-[480px] flex-col justify-between overflow-hidden bg-[var(--inv-bg)] shadow-2xl">
+        <img
+          src={theme.coverImage}
+          alt={`Sampul undangan ${invitation.coupleDisplay}`}
+          fetchpriority="high"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom"
+        />
+        <div
+          class="pointer-events-none absolute inset-x-0 top-0 h-56"
+          style={`background: linear-gradient(to bottom, ${t.bg} 12%, ${t.bg}CC 55%, transparent 100%);`}
+        ></div>
+        <div
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-60"
+          style={`background: linear-gradient(to top, ${t.bg}F5 28%, ${t.bg}B8 68%, transparent 100%);`}
+        ></div>
+
+        <div id="cover-header" class="relative z-10 px-6 pt-16 text-center transition-[padding] duration-200 sm:pt-20">
+          <p class="text-[11px] font-medium tracking-[0.26em] text-[var(--inv-muted)] uppercase">
+            {invitation.coverLabel}
+          </p>
+          <h1
+            data-couple-text
+            class="font-editorial mt-2 text-5xl font-semibold leading-[1.02] text-[var(--inv-text)] sm:text-[54px]"
+          >
+            {invitation.coupleDisplay}
+          </h1>
+          <p class="mt-2.5 text-xs tracking-[0.14em] text-[var(--inv-muted)] uppercase">
+            {invitation.weddingDateLabel}
+          </p>
+        </div>
+
+        <div class="relative z-10 px-6 pb-10 text-center">
+          <div class="mx-auto max-w-xs rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)]/92 px-5 py-4 backdrop-blur-sm">
+            <p class="text-[11px] text-[var(--inv-muted)]">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+            <p
+              id="cover-guest-name"
+              class="font-editorial mt-1 text-2xl font-semibold leading-tight text-[var(--inv-text)]"
+            >
+              Tamu Undangan
+            </p>
+            <button
+              id="open-invitation-btn"
+              type="button"
+              class="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--inv-accent)] px-6 text-sm font-medium tracking-wide text-[var(--inv-accent-text)] transition-transform active:scale-[0.98]"
+            >
+              <MailOpen class="h-4 w-4" stroke-width={1.6} />
+              <span>{invitation.hasAdventure ? 'Mulai & Buka Undangan' : 'Buka Undangan'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+  </section>
+
+  <!-- MAIN EDITORIAL INVITATION COLUMN -->
+  <main
+    id="invitation-content"
+    class="cotton-paper mx-auto min-h-dvh w-full max-w-[480px] bg-[var(--inv-bg)] pb-28 shadow-[0_0_60px_rgba(35,32,28,0.06)] transition-[padding] duration-200"
+  >
+    <!-- 1. HERO ARTWORK / PHOTO HEADER -->
+    <section id="sec-beranda" class="relative overflow-hidden border-b border-[var(--inv-border)]">
+      {isMatboard ? (
+        <div class="px-6 pt-10 pb-10 text-center">
+          <p class="text-[10px] font-medium tracking-[0.26em] text-[var(--inv-muted)] uppercase">
+            {invitation.coverLabel}
+          </p>
+          <h2
+            data-couple-text
+            class="font-editorial mt-1.5 text-[46px] font-semibold leading-none text-[var(--inv-text)]"
+          >
+            {invitation.coupleDisplay}
+          </h2>
+          <p class="mt-2 text-xs text-[var(--inv-muted)]">
+            {invitation.weddingDateLabel} · {invitation.cityLabel}
+          </p>
+
+          <div class="stationery-shadow mx-auto mt-7 max-w-[360px] rounded-[4px] border border-[var(--inv-border)] bg-white p-3">
+            <img
+              src={theme.coverImage}
+              alt={`Foto pasangan ${invitation.coupleDisplay}`}
+              class="aspect-[4/5] w-full object-cover object-top"
+            />
+          </div>
+        </div>
+      ) : (
+        <div class="relative aspect-[3/4] w-full overflow-hidden">
+          <img
+            src={theme.coverImage}
+            alt={`Ilustrasi pasangan ${invitation.coupleDisplay}`}
+            class="h-full w-full object-cover object-bottom"
+          />
+          <div
+            class="pointer-events-none absolute inset-x-0 top-0 h-44"
+            style={`background: linear-gradient(to bottom, ${t.bg} 10%, ${t.bg}BF 55%, transparent 100%);`}
+          ></div>
+          <div class="absolute inset-x-0 top-0 px-6 pt-12 text-center">
+            <p class="text-[10px] font-medium tracking-[0.26em] text-[var(--inv-muted)] uppercase">
+              {invitation.coverLabel}
+            </p>
+            <h2
+              data-couple-text
+              class="font-editorial mt-1.5 text-[46px] font-semibold leading-none text-[var(--inv-text)]"
+            >
+              {invitation.coupleDisplay}
+            </h2>
+            <p class="mt-2 text-xs text-[var(--inv-muted)]">
+              {invitation.weddingDateLabel} · {invitation.cityLabel}
+            </p>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- 1B. OPTIONAL MINI-ADVENTURE (untuk tema interaktif seperti Langkah Berdua) -->
+    {invitation.hasAdventure && (
+      <MiniAdventure coupleDisplay={invitation.coupleDisplay} loveStory={invitation.loveStory} />
+    )}
+
+    <!-- 2. SALAM & DOA -->
+    <section class="reveal px-6 py-12 text-center">
+      <div class="mx-auto mb-5 flex items-center justify-center gap-3 text-[var(--inv-ornament)]" aria-hidden="true">
+        <span class="h-px w-10 bg-[var(--inv-border)]"></span>
+        <Flower2 class="h-4 w-4" stroke-width={1.4} />
+        <span class="h-px w-10 bg-[var(--inv-border)]"></span>
+      </div>
+
+      <p class="font-editorial text-2xl font-medium italic text-[var(--inv-text)]">
+        {invitation.greetingTitle}
+      </p>
+      <p class="mt-3 text-sm leading-relaxed text-[var(--inv-muted)]">
+        {invitation.greetingBody}
+      </p>
+
+      <blockquote class="mt-8 rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] px-5 py-6">
+        <p class="font-editorial text-lg italic leading-relaxed text-[var(--inv-text)]">
+          {invitation.quoteText}
+        </p>
+        <footer class="mt-3 text-[11px] font-medium tracking-[0.18em] text-[var(--inv-ornament)] uppercase">
+          {invitation.quoteSource}
+        </footer>
+      </blockquote>
+    </section>
+
+    <!-- 3. PROFIL MEMPELAI -->
+    <section class="reveal border-t border-[var(--inv-border)] bg-[var(--inv-surface)] px-6 py-12 text-center">
+      <p class="text-[11px] font-medium tracking-[0.24em] text-[var(--inv-ornament)] uppercase">
+        Mempelai
+      </p>
+      <h2 class="font-editorial mt-1.5 text-3xl font-semibold text-[var(--inv-text)]">
+        Dua Hati, Satu Langkah
+      </h2>
+
+      <div class="mt-8 space-y-8">
+        <div class="rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-bg)] px-5 py-6">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--inv-accent-soft)] font-editorial text-2xl font-semibold text-[var(--inv-accent)]">
+            {invitation.bride.shortName.charAt(0)}
+          </div>
+          <h3 class="font-editorial mt-3 text-3xl font-semibold text-[var(--inv-text)]">
+            {invitation.bride.fullName}
+          </h3>
+          <p class="mt-2 text-xs text-[var(--inv-muted)]">{invitation.bride.childOrder}</p>
+          <p class="mt-0.5 text-sm font-medium text-[var(--inv-text)]">{invitation.bride.parents}</p>
+          {invitation.bride.instagram && (
+            <p class="mt-2 text-xs text-[var(--inv-ornament)]">{invitation.bride.instagram}</p>
+          )}
+        </div>
+
+        <div class="flex items-center justify-center gap-3 text-[var(--inv-muted)]" aria-hidden="true">
+          <span class="h-px w-12 bg-[var(--inv-border)]"></span>
+          <span class="font-editorial text-2xl italic">&amp;</span>
+          <span class="h-px w-12 bg-[var(--inv-border)]"></span>
+        </div>
+
+        <div class="rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-bg)] px-5 py-6">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--inv-accent-soft)] font-editorial text-2xl font-semibold text-[var(--inv-accent)]">
+            {invitation.groom.shortName.charAt(0)}
+          </div>
+          <h3 class="font-editorial mt-3 text-3xl font-semibold text-[var(--inv-text)]">
+            {invitation.groom.fullName}
+          </h3>
+          <p class="mt-2 text-xs text-[var(--inv-muted)]">{invitation.groom.childOrder}</p>
+          <p class="mt-0.5 text-sm font-medium text-[var(--inv-text)]">{invitation.groom.parents}</p>
+          {invitation.groom.instagram && (
+            <p class="mt-2 text-xs text-[var(--inv-ornament)]">{invitation.groom.instagram}</p>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RANGKAIAN ACARA (AKAD & RESEPSI) + COUNTDOWN -->
+    <section id="sec-acara" class="reveal border-t border-[var(--inv-border)] px-6 py-12">
+      <div class="text-center">
+        <p class="text-[11px] font-medium tracking-[0.24em] text-[var(--inv-ornament)] uppercase">
+          Rangkaian Acara
+        </p>
+        <h2 class="font-editorial mt-1.5 text-3xl font-semibold text-[var(--inv-text)]">
+          Waktu &amp; Tempat
+        </h2>
+        <p class="mt-2 text-xs text-[var(--inv-muted)]">
+          Menghitung hari menuju momen bahagia kami
+        </p>
+      </div>
+
+      <div
+        id="countdown-box"
+        class="mt-6 grid grid-cols-4 gap-2 text-center"
+        aria-label="Hitung mundur hari pernikahan"
+      >
+        {[
+          { key: 'days', label: 'Hari' },
+          { key: 'hours', label: 'Jam' },
+          { key: 'minutes', label: 'Menit' },
+          { key: 'seconds', label: 'Detik' },
+        ].map((unit) => (
+          <div class="rounded-xl border border-[var(--inv-border)] bg-[var(--inv-surface)] py-3">
+            <p
+              data-cd={unit.key}
+              class="font-editorial text-2xl font-semibold leading-none text-[var(--inv-text)]"
+            >
+              00
+            </p>
+            <p class="mt-1 text-[10px] tracking-wider text-[var(--inv-muted)] uppercase">
+              {unit.label}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-6 space-y-4">
+        {invitation.events.map((event) => (
+          <article class="rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] p-5">
+            <div class="flex items-center justify-between border-b border-[var(--inv-border)] pb-3">
+              <h3 class="font-editorial text-2xl font-semibold text-[var(--inv-text)]">
+                {event.label}
+              </h3>
+              <span class="rounded-full bg-[var(--inv-accent-soft)] px-3 py-1 text-[11px] font-medium text-[var(--inv-accent)]">
+                {event.timeRange}
+              </span>
+            </div>
+
+            <div class="mt-4 space-y-2.5 text-sm text-[var(--inv-muted)]">
+              <div class="flex items-start gap-2.5">
+                <Calendar class="mt-0.5 h-4 w-4 shrink-0 text-[var(--inv-ornament)]" stroke-width={1.6} />
+                <span class="font-medium text-[var(--inv-text)]">{event.dayDate}</span>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-[var(--inv-ornament)]" stroke-width={1.6} />
+                <div>
+                  <p class="font-medium text-[var(--inv-text)]">{event.venueName}</p>
+                  <p class="mt-0.5 text-xs leading-relaxed">{event.venueAddress}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 grid grid-cols-2 gap-2.5">
+              <a
+                href={event.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[var(--inv-accent)] px-3 text-xs font-medium text-[var(--inv-accent-text)] transition-opacity hover:opacity-90"
+              >
+                <MapPin class="h-3.5 w-3.5" stroke-width={1.75} />
+                <span>Buka Maps</span>
+              </a>
+              <a
+                href={buildGoogleCalendarUrl(event)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[var(--inv-border)] bg-transparent px-3 text-xs font-medium text-[var(--inv-text)] transition-colors hover:bg-[var(--inv-bg-soft)]"
+              >
+                <Calendar class="h-3.5 w-3.5" stroke-width={1.75} />
+                <span>Simpan Tanggal</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- Opsional: Dress Code & Live Streaming -->
+      {(invitation.dressCode || invitation.liveStream) && (
+        <div class="mt-4 space-y-4">
+          {invitation.dressCode && (
+            <div class="rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] p-5 text-center">
+              <p class="text-[10px] font-medium tracking-[0.22em] text-[var(--inv-ornament)] uppercase">
+                Dress Code
+              </p>
+              <h3 class="font-editorial mt-1 text-2xl font-semibold text-[var(--inv-text)]">
+                {invitation.dressCode.title}
+              </h3>
+              <div class="mt-3.5 flex items-center justify-center gap-2.5">
+                {invitation.dressCode.palette.map((swatch) => (
+                  <div class="flex flex-col items-center gap-1">
+                    <span
+                      class="h-7 w-7 rounded-full border border-black/10"
+                      style={`background-color: ${swatch.hex};`}
+                      title={swatch.name}
+                    ></span>
+                    <span class="text-[10px] text-[var(--inv-muted)]">{swatch.name}</span>
+                  </div>
+                ))}
+              </div>
+              <p class="mt-3 text-xs leading-relaxed text-[var(--inv-muted)]">
+                {invitation.dressCode.note}
+              </p>
+            </div>
+          )}
+
+          {invitation.liveStream && (
+            <div class="rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] p-5 text-center">
+              <p class="text-[10px] font-medium tracking-[0.22em] text-[var(--inv-ornament)] uppercase">
+                Siaran Langsung
+              </p>
+              <h3 class="font-editorial mt-1 text-2xl font-semibold text-[var(--inv-text)]">
+                {invitation.liveStream.platform}
+              </h3>
+              <p class="mt-1 text-xs text-[var(--inv-muted)]">{invitation.liveStream.timeLabel}</p>
+              <a
+                href={invitation.liveStream.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-4 inline-flex min-h-[42px] items-center justify-center rounded-full border border-[var(--inv-accent)] px-5 text-xs font-medium text-[var(--inv-accent)] transition-colors hover:bg-[var(--inv-accent)] hover:text-[var(--inv-accent-text)]"
+              >
+                Tonton Siaran Langsung
+              </a>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+
+    <!-- 5. CERITA CINTA (LOVE STORY) -->
+    <section class="reveal border-t border-[var(--inv-border)] bg-[var(--inv-surface)] px-6 py-12">
+      <div class="text-center">
+        <p class="text-[11px] font-medium tracking-[0.24em] text-[var(--inv-ornament)] uppercase">
+          Kisah Kami
+        </p>
+        <h2 class="font-editorial mt-1.5 text-3xl font-semibold text-[var(--inv-text)]">
+          Perjalanan Singkat
+        </h2>
+      </div>
+
+      <ol class="relative mt-8 space-y-6 border-l border-[var(--inv-border)] pl-5">
+        {invitation.loveStory.map((item) => (
+          <li class="relative">
+            <span
+              class="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--inv-surface)] bg-[var(--inv-ornament)]"
+              aria-hidden="true"
+            ></span>
+            <p class="text-[11px] font-semibold tracking-[0.18em] text-[var(--inv-ornament)] uppercase">
+              {item.year}
+            </p>
+            <h3 class="font-editorial mt-0.5 text-2xl font-semibold text-[var(--inv-text)]">
+              {item.title}
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--inv-muted)]">
+              {item.story}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 5B. GALERI MOMEN (dengan Lightbox 1-Tap) -->
+    {invitation.gallery.length > 0 && (
+      <section id="sec-galeri" class="reveal border-t border-[var(--inv-border)] px-6 py-12">
+        <div class="text-center">
+          <p class="text-[11px] font-medium tracking-[0.24em] text-[var(--inv-ornament)] uppercase">
+            Galeri Momen
+          </p>
+          <h2 class="font-editorial mt-1.5 text-3xl font-semibold text-[var(--inv-text)]">
+            Potret &amp; Ilustrasi
+          </h2>
+          <p class="mt-1.5 text-xs text-[var(--inv-muted)]">
+            Sentuh gambar untuk memperbesar
+          </p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-3">
+          {invitation.gallery.map((photo) => (
+            <button
+              type="button"
+              data-lightbox-src={photo.image}
+              data-lightbox-caption={photo.caption}
+              class="group overflow-hidden rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] text-left focus:outline-none"
+            >
+              <div class="aspect-square w-full overflow-hidden">
+                <img
+                  src={photo.image}
+                  alt={photo.caption}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <p class="px-3 py-2 text-[11px] leading-snug text-[var(--inv-muted)]">
+                {photo.caption}
+              </p>
+            </button>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- 6. RSVP & BUKU TAMU -->
+    <section id="sec-rsvp" class="reveal border-t border-[var(--inv-border)] bg-[var(--inv-surface)] px-6 py-12">
+      <div class="text-center">
+        <p class="text-[11px] font-medium tracking-[0.24em] text-[var(--inv-ornament)] uppercase">
+          Konfirmasi &amp; Doa
+        </p>
+        <h2 class="font-editorial mt-1.5 text-3xl font-semibold text-[var(--inv-text)]">
+          RSVP &amp; Buku Tamu
+        </h2>
+        <p class="mt-2 text-xs leading-relaxed text-[var(--inv-muted)]">
+          Konfirmasi kehadiran Anda membantu kami menyiapkan jamuan dengan lebih nyaman.
+        </p>
+      </div>
+
+      <form
+        id="rsvp-form"
+        class="mt-6 space-y-3.5 rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-bg)] p-5"
+      >
+        <div>
+          <label for="rsvp-name" class="mb-1 block text-xs font-medium text-[var(--inv-text)]">
+            Nama Anda
+          </label>
+          <input
+            id="rsvp-name"
+            name="name"
+            type="text"
+            required
+            maxlength="60"
+            placeholder="Contoh: Budi Santoso"
+            class="min-h-[44px] w-full rounded-xl border border-[var(--inv-border)] bg-[var(--inv-surface)] px-3.5 text-sm text-[var(--inv-text)] placeholder:text-[var(--inv-muted)]/60 focus:border-[var(--inv-accent)] focus:outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-5 gap-3">
+          <div class="col-span-3">
+            <label for="rsvp-attendance" class="mb-1 block text-xs font-medium text-[var(--inv-text)]">
+              Kehadiran
+            </label>
+            <select
+              id="rsvp-attendance"
+              name="attendance"
+              class="h-[44px] w-full rounded-xl border border-[var(--inv-border)] bg-[var(--inv-surface)] px-3 text-sm text-[var(--inv-text)] focus:border-[var(--inv-accent)] focus:outline-none"
+            >
+              <option value="Hadir">InsyaAllah Hadir</option>
+              <option value="Belum Pasti">Belum Pasti</option>
+              <option value="Berhalangan">Berhalangan</option>
+            </select>
+          </div>
+
+          <div class="col-span-2">
+            <label for="rsvp-guests" class="mb-1 block text-xs font-medium text-[var(--inv-text)]">
+              Jumlah Tamu
+            </label>
+            <select
+              id="rsvp-guests"
+              name="guests"
+              class="h-[44px] w-full rounded-xl border border-[var(--inv-border)] bg-[var(--inv-surface)] px-3 text-sm text-[var(--inv-text)] focus:border-[var(--inv-accent)] focus:outline-none"
+            >
+              <option value="1">1 Orang</option>
+              <option value="2" selected>2 Orang</option>
+              <option value="3">3 Orang</option>
+              <option value="4">4 Orang</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="rsvp-message" class="mb-1 block text-xs font-medium text-[var(--inv-text)]">
+            Ucapan &amp; Doa
+          </label>
+          <textarea
+            id="rsvp-message"
+            name="message"
+            rows="3"
+            required
+            maxlength="320"
+            placeholder="Tuliskan doa terbaik untuk kedua mempelai..."
+            class="w-full rounded-xl border border-[var(--inv-border)] bg-[var(--inv-surface)] p-3.5 text-sm text-[var(--inv-text)] placeholder:text-[var(--inv-muted)]/60 focus:border-[var(--inv-accent)] focus:outline-none"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[var(--inv-accent)] px-5 text-sm font-medium text-[var(--inv-accent-text)] transition-opacity hover:opacity-90 active:scale-[0.99]"
+        >
+          Kirim Konfirmasi &amp; Ucapan
+        </button>
+
+        <p id="rsvp-feedback" class="hidden text-center text-xs font-medium text-[var(--inv-accent)]">
+          Terima kasih! Ucapan dan konfirmasi kehadiran Anda sudah tercatat.
+        </p>
+      </form>
+
+      <div class="mt-6">
+        <div class="mb-3 flex items-center justify-between text-xs text-[var(--inv-muted)]">
+          <span>Ucapan Tamu</span>
+          <span id="wishes-count">{invitation.initialWishes.length} ucapan</span>
+        </div>
+
+        <div id="wishes-list" class="space-y-3">
+          {invitation.initialWishes.map((wish) => (
+            <article class="rounded-xl border border-[var(--inv-border)] bg-[var(--inv-bg)] p-4">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-semibold text-[var(--inv-text)]">{wish.name}</p>
+                <span class="rounded-full bg-[var(--inv-accent-soft)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--inv-accent)]">
+                  {wish.attendance}
+                </span>
+              </div>
+              <p class="mt-1.5 text-xs leading-relaxed text-[var(--inv-muted)]">{wish.message}</p>
+              <p class="mt-2 text-[10px] text-[var(--inv-muted)]/75">{wish.createdAt}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. AMPLOP DIGITAL (TANDA KASIH) -->
+    <section id="sec-kado" class="reveal border-t border-[var(--inv-border)] px-6 py-12">
+      <div class="text-center">
+        <p class="text-[11px] font-medium tracking-[0.24em] text-[var(--inv-ornament)] uppercase">
+          Tanda Kasih
+        </p>
+        <h2 class="font-editorial mt-1.5 text-3xl font-semibold text-[var(--inv-text)]">
+          Amplop Digital
+        </h2>
+        <p class="mt-2 text-xs leading-relaxed text-[var(--inv-muted)]">
+          Doa restu Anda merupakan karunia terindah bagi kami. Apabila berkenan memberikan tanda kasih, dapat disalurkan melalui:
+        </p>
+      </div>
+
+      <div class="mt-6 space-y-3">
+        {invitation.gifts.map((gift) => (
+          <div class="flex items-center justify-between gap-3 rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] p-4">
+            <div class="min-w-0">
+              <p class="text-[11px] font-medium tracking-wider text-[var(--inv-ornament)] uppercase">
+                {gift.bankName}
+              </p>
+              <p class="mt-1 font-mono text-base font-semibold tracking-wide text-[var(--inv-text)]">
+                {gift.accountNumber}
+              </p>
+              <p class="mt-0.5 text-xs text-[var(--inv-muted)]">a.n. {gift.accountHolder}</p>
+            </div>
+            <button
+              type="button"
+              data-copy-value={gift.accountNumber}
+              class="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-[var(--inv-border)] bg-[var(--inv-bg)] px-4 text-xs font-medium text-[var(--inv-text)] transition-colors hover:border-[var(--inv-accent)] hover:text-[var(--inv-accent)]"
+            >
+              Salin
+            </button>
+          </div>
+        ))}
+
+        {invitation.giftAddress && (
+          <div class="rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-medium tracking-wider text-[var(--inv-ornament)] uppercase">
+                  Kirim Kado Fisik
+                </p>
+                <p class="mt-1 text-xs leading-relaxed text-[var(--inv-text)]">
+                  {invitation.giftAddress}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-copy-value={invitation.giftAddress}
+                class="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-full border border-[var(--inv-border)] bg-[var(--inv-bg)] px-3.5 text-xs font-medium text-[var(--inv-text)]"
+              >
+                Salin
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- 7B. OPSIONAL: KARTU QR E-TICKET TAMU (Add-On Buku Tamu Hari-H) -->
+    {invitation.enableQrPass && (
+      <section id="sec-qr-pass" class="reveal border-t border-[var(--inv-border)] bg-[var(--inv-bg)] px-6 py-12">
+        <div class="rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-surface)] p-6 text-center">
+          <p class="text-[10px] font-medium tracking-[0.24em] text-[var(--inv-ornament)] uppercase">
+            E-Ticket Check-In Hari-H
+          </p>
+          <h2 class="font-editorial mt-1 text-3xl font-semibold text-[var(--inv-text)]">
+            Kartu QR Tamu
+          </h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-[var(--inv-muted)]">
+            Tunjukkan QR personal ini di meja penerima tamu untuk check-in cepat tanpa antre.
+          </p>
+
+          <div class="mx-auto mt-5 inline-flex flex-col items-center rounded-2xl border border-[var(--inv-border)] bg-white p-4">
+            <svg
+              id="guest-qr-svg"
+              viewBox="0 0 21 21"
+              class="h-36 w-36 text-[#23201C]"
+              shape-rendering="crispEdges"
+              role="img"
+              aria-label="Kode QR check-in tamu undangan"
+            ></svg>
+            <p id="qr-pass-code" class="mt-2.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-[#23201C]">
+              TJ-VIP-0000
+            </p>
+          </div>
+
+          <p class="mt-4 text-[11px] text-[var(--inv-muted)]">
+            Atas nama: <strong id="qr-pass-guest" class="font-semibold text-[var(--inv-text)]">Tamu Undangan</strong>
+          </p>
+        </div>
+      </section>
+    )}
+
+    <!-- 8. PENUTUP, TURUT MENGUNDANG & COLOPHON -->
+    <footer class="reveal border-t border-[var(--inv-border)] bg-[var(--inv-surface)] px-6 py-14 text-center">
+      {invitation.turutMengundang && invitation.turutMengundang.length > 0 && (
+        <div class="mb-9 rounded-2xl border border-[var(--inv-border)] bg-[var(--inv-bg)] px-5 py-5">
+          <p class="text-[10px] font-medium tracking-[0.22em] text-[var(--inv-ornament)] uppercase">
+            Turut Mengundang
+          </p>
+          <ul class="mt-2.5 space-y-1 text-xs leading-relaxed text-[var(--inv-text)]">
+            {invitation.turutMengundang.map((family) => (
+              <li>{family}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p class="text-sm leading-relaxed text-[var(--inv-muted)]">
+        {invitation.closingNote}
+      </p>
+      <p class="mt-5 text-xs tracking-[0.18em] text-[var(--inv-ornament)] uppercase">
+        Kami yang berbahagia
+      </p>
+      <p
+        data-couple-text
+        class="font-editorial mt-1.5 text-4xl font-semibold text-[var(--inv-text)]"
+      >
+        {invitation.coupleDisplay}
+      </p>
+
+      <div class="mt-10 border-t border-[var(--inv-border)] pt-6 text-[11px] text-[var(--inv-muted)]">
+        <a href="/" class="transition-colors hover:text-[var(--inv-text)]">
+          Undangan digital oleh <strong class="font-medium text-[var(--inv-text)]">{BRAND.name}</strong> ({BRAND.handle})
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- LIGHTBOX MODAL (1-tap zoom galeri) -->
+  <div
+    id="gallery-lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Pratinjau gambar galeri"
+  >
+    <div class="relative max-w-md w-full overflow-hidden rounded-2xl bg-[var(--inv-surface)]">
+      <button
+        id="lightbox-close"
+        type="button"
+        aria-label="Tutup pratinjau"
+        class="absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-sm font-semibold text-white"
+      >
+        ×
+      </button>
+      <img id="lightbox-img" src="" alt="" class="max-h-[75dvh] w-full object-contain bg-[var(--inv-bg)]" />
+      <p id="lightbox-caption" class="px-4 py-3 text-center text-xs text-[var(--inv-muted)]"></p>
+    </div>
+  </div>
+
+  <!-- MUSIC TRACK TOAST -->
+  <div
+    id="music-toast"
+    class="pointer-events-none fixed bottom-20 left-1/2 z-30 -translate-x-1/2 rounded-full border border-[var(--inv-border)] bg-[var(--inv-surface)]/95 px-3.5 py-1.5 text-[11px] font-medium text-[var(--inv-text)] opacity-0 shadow-md transition-opacity duration-300"
+  >
+    ♫ {invitation.musicTitle}
+  </div>
+
+  <!-- FLOATING MOBILE THUMB NAV + MUSIC TOGGLE -->
+  <nav
+    id="floating-dock"
+    aria-label="Navigasi cepat undangan"
+    class="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4 opacity-0 transition-opacity duration-350"
+  >
+    <div class="pointer-events-auto flex items-center gap-1 rounded-full border border-[var(--inv-border)] bg-[var(--inv-surface)]/95 p-1.5 shadow-lg backdrop-blur-md">
+      <a
+        href={invitation.hasAdventure ? '#sec-petualangan' : '#sec-beranda'}
+        class="inline-flex min-h-[38px] items-center rounded-full px-3 text-xs font-medium text-[var(--inv-muted)] transition-colors hover:bg-[var(--inv-bg-soft)] hover:text-[var(--inv-text)]"
+      >
+        {invitation.hasAdventure ? 'Game' : 'Sampul'}
+      </a>
+      <a
+        href="#sec-acara"
+        class="inline-flex min-h-[38px] items-center rounded-full px-3 text-xs font-medium text-[var(--inv-muted)] transition-colors hover:bg-[var(--inv-bg-soft)] hover:text-[var(--inv-text)]"
+      >
+        Acara
+      </a>
+      <a
+        href="#sec-rsvp"
+        class="inline-flex min-h-[38px] items-center rounded-full px-3 text-xs font-medium text-[var(--inv-muted)] transition-colors hover:bg-[var(--inv-bg-soft)] hover:text-[var(--inv-text)]"
+      >
+        RSVP
+      </a>
+      <a
+        href="#sec-kado"
+        class="inline-flex min-h-[38px] items-center rounded-full px-3 text-xs font-medium text-[var(--inv-muted)] transition-colors hover:bg-[var(--inv-bg-soft)] hover:text-[var(--inv-text)]"
+      >
+        Kado
+      </a>
+      <button
+        id="music-toggle-btn"
+        type="button"
+        aria-label="Putar atau jeda musik latar"
+        aria-pressed="false"
+        class="ml-1 inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[var(--inv-accent)] text-[var(--inv-accent-text)] transition-transform active:scale-95"
+      >
+        <Music id="music-icon-on" class="h-4 w-4" stroke-width={1.75} />
+        <VolumeX id="music-icon-off" class="hidden h-4 w-4" stroke-width={1.75} />
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script>
+  import { fetchWishes, submitWish, type WishRecord } from '../lib/rsvp';
+  import { trackEvent } from '../lib/analytics';
+
+  (() => {
+    const root = document.getElementById('invitation-root');
+    if (!root) return;
+
+    const slug = root.dataset.slug || 'demo';
+    const themeSlug = root.dataset.themeSlug || slug;
+    const isClientMode = root.dataset.clientMode === '1';
+    const weddingIso = root.dataset.weddingIso || '';
+    const defaultCouple = root.dataset.defaultCouple || '';
+    const musicTitle = root.dataset.musicTitle || 'Akustik Lembut';
+    const params = new URLSearchParams(window.location.search);
+
+    if (!isClientMode) {
+      trackEvent('ViewDemo', { theme: themeSlug });
+    }
+
+    // 1. Parse ?to=Guest+Name safely & render deterministic QR E-Ticket Pass
+    const guestParam = params.get('to')?.trim();
+    const coverGuestEl = document.getElementById('cover-guest-name');
+    const rsvpNameInput = document.getElementById('rsvp-name') as HTMLInputElement | null;
+    const qrSvg = document.getElementById('guest-qr-svg');
+    const qrCodeEl = document.getElementById('qr-pass-code');
+    const qrGuestEl = document.getElementById('qr-pass-guest');
+
+    const renderGuestQr = (guestLabel: string) => {
+      if (!qrSvg) return;
+      const seedStr = `${slug}|${guestLabel.toLowerCase()}`;
+      let hash = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash ^= seedStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const codeHex = (hash >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+      if (qrCodeEl) qrCodeEl.textContent = `TJ-${codeHex}`;
+      if (qrGuestEl) qrGuestEl.textContent = guestLabel;
+
+      const size = 21;
+      const grid: boolean[][] = Array.from({ length: size }, () => Array(size).fill(false));
+
+      const drawFinder = (ox: number, oy: number) => {
+        for (let y = 0; y < 7; y++) {
+          for (let x = 0; x < 7; x++) {
+            const border = x === 0 || x === 6 || y === 0 || y === 6;
+            const center = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+            grid[oy + y][ox + x] = border || center;
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(size - 7, 0);
+      drawFinder(0, size - 7);
+
+      let state = hash >>> 0;
+      const nextBit = () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return (state & 1) === 1;
+      };
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const inTopLeft = x < 8 && y < 8;
+          const inTopRight = x >= size - 8 && y < 8;
+          const inBottomLeft = x < 8 && y >= size - 8;
+          if (inTopLeft || inTopRight || inBottomLeft) continue;
+          if (x === 6 || y === 6) {
+            grid[y][x] = (x + y) % 2 === 0;
+          } else {
+            grid[y][x] = nextBit();
+          }
+        }
+      }
+
+      const rects: string[] = [];
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (grid[y][x]) {
+            rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor" />`);
+          }
+        }
+      }
+      qrSvg.innerHTML = rects.join('');
+    };
+
+    const initialGuest = guestParam || 'Tamu Undangan';
+    if (guestParam) {
+      if (coverGuestEl) coverGuestEl.textContent = guestParam;
+      if (rsvpNameInput) rsvpNameInput.value = guestParam;
+    }
+    renderGuestQr(initialGuest);
+
+    // 2. Preview bar (?preview=1) — disabled in client mode (/u/*)
+    const isPreview = !isClientMode && params.get('preview') === '1';
+    const previewBar = document.getElementById('preview-bar');
+    const invitationContent = document.getElementById('invitation-content');
+    const coverHeader = document.getElementById('cover-header');
+
+    if (isPreview && previewBar) {
+      previewBar.classList.remove('hidden');
+      invitationContent?.classList.add('pt-[52px]');
+
+      const toggleBtn = document.getElementById('toggle-personalize-btn');
+      const panel = document.getElementById('personalize-panel');
+      const themeSwitcher = document.getElementById('preview-theme-switcher') as HTMLSelectElement | null;
+      const coupleInput = document.getElementById('preview-couple-input') as HTMLInputElement | null;
+      const guestInput = document.getElementById('preview-guest-input') as HTMLInputElement | null;
+
+      themeSwitcher?.addEventListener('change', () => {
+        const nextSlug = themeSwitcher.value;
+        if (!nextSlug || nextSlug === slug) return;
+        const nextParams = new URLSearchParams();
+        const activeGuest = guestInput?.value.trim() || guestParam || 'Budi Santoso';
+        nextParams.set('to', activeGuest);
+        nextParams.set('preview', '1');
+        window.location.href = `/demo/${nextSlug}?${nextParams.toString()}`;
+      });
+
+      if (guestInput && guestParam) guestInput.value = guestParam;
+
+      toggleBtn?.addEventListener('click', () => {
+        const willOpen = panel?.classList.contains('hidden');
+        panel?.classList.toggle('hidden');
+        if (willOpen) {
+          invitationContent?.classList.remove('pt-[52px]');
+          invitationContent?.classList.add('pt-[122px]');
+          coverHeader?.classList.add('pt-32');
+        } else {
+          invitationContent?.classList.remove('pt-[122px]');
+          invitationContent?.classList.add('pt-[52px]');
+          coverHeader?.classList.remove('pt-32');
+        }
+      });
+
+      coupleInput?.addEventListener('input', () => {
+        const val = coupleInput.value.trim() || defaultCouple;
+        document.querySelectorAll('[data-couple-text]').forEach((el) => {
+          el.textContent = val;
+        });
+      });
+
+      guestInput?.addEventListener('input', () => {
+        const val = guestInput.value.trim() || 'Tamu Undangan';
+        if (coverGuestEl) coverGuestEl.textContent = val;
+        renderGuestQr(val);
+        if (rsvpNameInput && guestInput.value.trim()) {
+          rsvpNameInput.value = guestInput.value.trim();
+        }
+      });
+    }
+
+    // 3. Soft generative acoustic music + track title toast
+    let audioCtx: AudioContext | null = null;
+    let musicInterval: number | null = null;
+    let toastTimer: number | null = null;
+    let isPlaying = false;
+
+    const musicBtn = document.getElementById('music-toggle-btn');
+    const iconOn = document.getElementById('music-icon-on');
+    const iconOff = document.getElementById('music-icon-off');
+    const musicToast = document.getElementById('music-toast');
+
+    const showMusicToast = (text: string) => {
+      if (!musicToast) return;
+      musicToast.textContent = text;
+      musicToast.classList.remove('opacity-0');
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        musicToast.classList.add('opacity-0');
+      }, 2600);
+    };
+
+    const updateMusicIcons = () => {
+      musicBtn?.setAttribute('aria-pressed', String(isPlaying));
+      iconOn?.classList.toggle('hidden', !isPlaying);
+      iconOff?.classList.toggle('hidden', isPlaying);
+    };
+
+    const playSoftNote = (ctx: AudioContext, freq: number, delay: number) => {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.03, now + 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 3.1);
+    };
+
+    const playGentlePhrase = () => {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+      notes.forEach((freq, idx) => playSoftNote(audioCtx!, freq, idx * 0.65));
+    };
+
+    const startAmbientMusic = () => {
+      try {
+        const AudioContextCtor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (!AudioContextCtor) return;
+        if (!audioCtx) audioCtx = new AudioContextCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = true;
+        updateMusicIcons();
+        showMusicToast(`♫ ${musicTitle}`);
+        playGentlePhrase();
+        if (musicInterval) window.clearInterval(musicInterval);
+        musicInterval = window.setInterval(playGentlePhrase, 4400);
+      } catch {
+        isPlaying = false;
+        updateMusicIcons();
+      }
+    };
+
+    const stopAmbientMusic = () => {
+      isPlaying = false;
+      updateMusicIcons();
+      showMusicToast('Musik dijeda');
+      if (musicInterval) {
+        window.clearInterval(musicInterval);
+        musicInterval = null;
+      }
+      if (audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend();
+      }
+    };
+
+    musicBtn?.addEventListener('click', () => {
+      if (isPlaying) stopAmbientMusic();
+      else startAmbientMusic();
+    });
+
+    // 4. Open Invitation Cover (crisp 350ms fade, no double-exposure ghosting)
+    const coverScreen = document.getElementById('cover-screen');
+    const openBtn = document.getElementById('open-invitation-btn');
+    const floatingDock = document.getElementById('floating-dock');
+
+    document.body.style.overflow = 'hidden';
+
+    openBtn?.addEventListener('click', () => {
+      coverScreen?.classList.add('opacity-0', 'pointer-events-none');
+      document.body.style.overflow = '';
+      floatingDock?.classList.remove('opacity-0', 'pointer-events-none');
+      startAmbientMusic();
+      window.setTimeout(() => {
+        coverScreen?.classList.add('hidden');
+      }, 360);
+    });
+
+    // 5. Gallery Lightbox
+    const lightbox = document.getElementById('gallery-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox-src]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const src = btn.dataset.lightboxSrc || '';
+        const cap = btn.dataset.lightboxCaption || '';
+        if (lightboxImg) {
+          lightboxImg.src = src;
+          lightboxImg.alt = cap;
+        }
+        if (lightboxCaption) lightboxCaption.textContent = cap;
+        lightbox?.classList.remove('hidden');
+        lightbox?.classList.add('flex');
+      });
+    });
+
+    const closeLightbox = () => {
+      lightbox?.classList.add('hidden');
+      lightbox?.classList.remove('flex');
+    };
+    lightboxClose?.addEventListener('click', closeLightbox);
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // 6. Countdown timer
+    const targetTime = Date.parse(weddingIso);
+    const cdEls = {
+      days: document.querySelector('[data-cd="days"]'),
+      hours: document.querySelector('[data-cd="hours"]'),
+      minutes: document.querySelector('[data-cd="minutes"]'),
+      seconds: document.querySelector('[data-cd="seconds"]'),
+    };
+
+    const tickCountdown = () => {
+      if (Number.isNaN(targetTime)) return;
+      const diff = Math.max(0, targetTime - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      if (cdEls.days) cdEls.days.textContent = String(days).padStart(2, '0');
+      if (cdEls.hours) cdEls.hours.textContent = String(hours).padStart(2, '0');
+      if (cdEls.minutes) cdEls.minutes.textContent = String(minutes).padStart(2, '0');
+      if (cdEls.seconds) cdEls.seconds.textContent = String(seconds).padStart(2, '0');
+    };
+    tickCountdown();
+    window.setInterval(tickCountdown, 1000);
+
+    // 7. 1-Tap Copy Buttons
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-value]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const value = btn.dataset.copyValue || '';
+        if (!value) return;
+        const original = btn.textContent || 'Salin';
+        try {
+          await navigator.clipboard.writeText(value);
+          btn.textContent = 'Tersalin ✓';
+          window.setTimeout(() => {
+            btn.textContent = original;
+          }, 1800);
+        } catch {
+          btn.textContent = 'Gagal';
+          window.setTimeout(() => {
+            btn.textContent = original;
+          }, 1500);
+        }
+      });
+    });
+
+    // 8. RSVP & Guestbook Adapter (Supabase REST real-time with automatic localStorage fallback)
+    const wishesList = document.getElementById('wishes-list');
+    const wishesCount = document.getElementById('wishes-count');
+    const rsvpForm = document.getElementById('rsvp-form') as HTMLFormElement | null;
+    const rsvpFeedback = document.getElementById('rsvp-feedback');
+
+    const createWishCard = (wish: WishRecord): HTMLElement => {
+      const article = document.createElement('article');
+      article.className = 'rounded-xl border border-[var(--inv-border)] bg-[var(--inv-bg)] p-4';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between gap-2';
+
+      const nameEl = document.createElement('p');
+      nameEl.className = 'text-sm font-semibold text-[var(--inv-text)]';
+      nameEl.textContent = wish.name;
+
+      const badge = document.createElement('span');
+      badge.className = 'rounded-full bg-[var(--inv-accent-soft)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--inv-accent)]';
+      badge.textContent = wish.attendance;
+
+      header.append(nameEl, badge);
+
+      const msgEl = document.createElement('p');
+      msgEl.className = 'mt-1.5 text-xs leading-relaxed text-[var(--inv-muted)]';
+      msgEl.textContent = wish.message;
+
+      const timeEl = document.createElement('p');
+      timeEl.className = 'mt-2 text-[10px] text-[var(--inv-muted)]/75';
+      timeEl.textContent = wish.createdAt;
+
+      article.append(header, msgEl, timeEl);
+      return article;
+    };
+
+    const updateCount = () => {
+      if (!wishesList || !wishesCount) return;
+      wishesCount.textContent = `${wishesList.children.length} ucapan`;
+    };
+
+    fetchWishes(slug).then((saved) => {
+      if (Array.isArray(saved) && wishesList) {
+        saved.forEach((wish) => {
+          wishesList.prepend(createWishCard(wish));
+        });
+        updateCount();
+      }
+    });
+
+    rsvpForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(rsvpForm);
+      const name = String(formData.get('name') || '').trim();
+      const attendance = String(formData.get('attendance') || 'Hadir');
+      const guests = Number(formData.get('guests') || 1);
+      const message = String(formData.get('message') || '').trim();
+
+      if (!name || !message) return;
+
+      const result = await submitWish(slug, { name, attendance, guests, message });
+      wishesList?.prepend(createWishCard(result.record));
+      updateCount();
+
+      rsvpForm.reset();
+      if (rsvpNameInput && guestParam) rsvpNameInput.value = guestParam;
+      rsvpFeedback?.classList.remove('hidden');
+      window.setTimeout(() => {
+        rsvpFeedback?.classList.add('hidden');
+      }, 4000);
+    });
+  })();
+</script>

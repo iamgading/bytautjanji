@@ -1,0 +1,345 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import { ADDONS, BRAND, MUSIC_TRACKS, PRICING_TIERS, formatRupiah } from '../config/brand';
+import { THEMES } from '../data/themes';
+---
+
+<BaseLayout
+  title={`Pesan Undangan — ${BRAND.name} (${BRAND.handle})`}
+  description="Formulir pesan cepat undangan pernikahan digital TautJanji lengkap dengan pilihan paket, add-on opsional, dan estimasi total otomatis."
+>
+  <Navbar activePath="/pesan" />
+
+  <main class="mx-auto max-w-xl px-4 py-10 sm:px-6 md:py-16">
+    <div class="text-center">
+      <p class="text-[11px] font-medium tracking-[0.22em] text-[var(--color-terracotta)] uppercase">
+        Pesan Cepat · {BRAND.handle}
+      </p>
+      <h1 class="font-editorial mt-1.5 text-4xl font-semibold text-[var(--color-ink)] sm:text-5xl">
+        Mulai Buat Undanganmu
+      </h1>
+      <p class="mt-2.5 text-sm text-[var(--color-ink-soft)]">
+        Isi data singkat di bawah ini. Ringkasan pesanan beserta estimasi biayanya akan otomatis siap dikirim ke WhatsApp admin — belum perlu bayar sebelum desain disepakati.
+      </p>
+    </div>
+
+    <form
+      id="order-form"
+      data-wa-number={BRAND.whatsappNumber}
+      data-brand-name={BRAND.name}
+      class="mt-8 space-y-5 rounded-2xl border border-[var(--color-hairline)] bg-[var(--color-paper)] p-5 sm:p-7"
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="bride-name" class="mb-1.5 block text-xs font-medium text-[var(--color-ink)]">
+            Nama Panggilan Wanita
+          </label>
+          <input
+            id="bride-name"
+            name="bride"
+            type="text"
+            required
+            placeholder="Contoh: Nadia"
+            class="min-h-[46px] w-full rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)] px-3.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-sage)] focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="groom-name" class="mb-1.5 block text-xs font-medium text-[var(--color-ink)]">
+            Nama Panggilan Pria
+          </label>
+          <input
+            id="groom-name"
+            name="groom"
+            type="text"
+            required
+            placeholder="Contoh: Raka"
+            class="min-h-[46px] w-full rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)] px-3.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-sage)] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="event-date" class="mb-1.5 block text-xs font-medium text-[var(--color-ink)]">
+            Perkiraan Tanggal Acara
+          </label>
+          <input
+            id="event-date"
+            name="date"
+            type="date"
+            required
+            class="min-h-[46px] w-full rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)] px-3.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-sage)] focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="event-city" class="mb-1.5 block text-xs font-medium text-[var(--color-ink)]">
+            Kota Acara
+          </label>
+          <input
+            id="event-city"
+            name="city"
+            type="text"
+            required
+            placeholder="Contoh: Bandung"
+            class="min-h-[46px] w-full rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)] px-3.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-sage)] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="theme-select" class="mb-1.5 block text-xs font-medium text-[var(--color-ink)]">
+          Pilihan Tema
+        </label>
+        <select
+          id="theme-select"
+          name="theme"
+          class="h-[46px] w-full rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)] px-3.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-sage)] focus:outline-none"
+        >
+          {THEMES.map((theme) => (
+            <option value={theme.slug}>
+              {theme.name} — {theme.categoryLabel}
+            </option>
+          ))}
+          <option value="konsultasi">Belum yakin, mau konsultasi tema dulu</option>
+        </select>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="tier-select" class="mb-1.5 block text-xs font-medium text-[var(--color-ink)]">
+            Pilihan Paket
+          </label>
+          <select
+            id="tier-select"
+            name="tier"
+            class="h-[46px] w-full rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)] px-3.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-sage)] focus:outline-none"
+          >
+            {PRICING_TIERS.map((tier) => (
+              <option value={tier.id} data-price={tier.price} selected={tier.featured}>
+                {tier.name} ({tier.priceLabel})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="music-select" class="mb-1.5 block text-xs font-medium text-[var(--color-ink)]">
+            Suasana Musik Latar
+          </label>
+          <select
+            id="music-select"
+            name="music"
+            class="h-[46px] w-full rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)] px-3.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-sage)] focus:outline-none"
+          >
+            {MUSIC_TRACKS.map((track) => (
+              <option value={track.label}>{track.label}</option>
+            ))}
+            <option value="Request lagu sendiri">Request lagu sendiri</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 4 Add-On Upsell Checkboxes -->
+      <fieldset class="space-y-2.5 border-t border-[var(--color-hairline)] pt-4">
+        <legend class="text-xs font-medium text-[var(--color-ink)]">
+          Layanan Tambahan / Add-On (Opsional)
+        </legend>
+
+        <div class="space-y-2">
+          {ADDONS.map((addon) => (
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)]/75 p-3.5 transition-colors hover:border-[var(--color-sage)]">
+              <input
+                type="checkbox"
+                name="addon"
+                value={addon.id}
+                data-addon-name={addon.name}
+                data-addon-price={addon.price}
+                class="mt-0.5 h-4 w-4 rounded accent-[var(--color-sage)]"
+              />
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center justify-between gap-2 text-xs font-medium text-[var(--color-ink)]">
+                  <span>{addon.name}</span>
+                  <span class="shrink-0 font-mono text-[11px] font-semibold text-[var(--color-sage-dark)]">
+                    {addon.priceLabel}
+                  </span>
+                </span>
+                <span class="mt-0.5 block text-[11px] leading-snug text-[var(--color-ink-soft)]">
+                  {addon.description}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div>
+        <label for="order-notes" class="mb-1.5 block text-xs font-medium text-[var(--color-ink)]">
+          Catatan Tambahan (Opsional)
+        </label>
+        <textarea
+          id="order-notes"
+          name="notes"
+          rows="3"
+          placeholder="Misal: mau nuansa baju adat putih, dress code sage, atau request pos cerita khusus untuk mini-adventure..."
+          class="w-full rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ivory)] p-3.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)]/60 focus:border-[var(--color-sage)] focus:outline-none"
+        ></textarea>
+      </div>
+
+      <!-- Real-Time Total Estimator Summary -->
+      <div class="rounded-xl border border-[var(--color-hairline)] bg-[var(--color-linen)]/75 px-4 py-3.5">
+        <div class="flex items-baseline justify-between gap-3">
+          <span class="text-xs font-medium text-[var(--color-ink-soft)]">Estimasi Total</span>
+          <span id="order-total-display" class="font-editorial text-3xl font-semibold text-[var(--color-ink)]">
+            {formatRupiah(179000)}
+          </span>
+        </div>
+        <p id="order-breakdown" class="mt-1 text-[11px] text-[var(--color-ink-soft)]">
+          Signature Ilustrasi (tanpa add-on tambahan)
+        </p>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button
+          type="submit"
+          class="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[var(--color-sage)] px-6 text-sm font-medium text-[var(--color-ivory)] transition-colors hover:bg-[var(--color-sage-dark)]"
+        >
+          Lanjut ke WhatsApp Admin
+        </button>
+
+        <button
+          id="copy-order-btn"
+          type="button"
+          class="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[var(--color-hairline)] bg-transparent px-6 text-xs font-medium text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-ink)]/40 hover:text-[var(--color-ink)]"
+        >
+          Salin Format Pesanan
+        </button>
+      </div>
+    </form>
+
+    <p class="mt-6 text-center text-xs text-[var(--color-ink-soft)]">
+      Ingin lihat contohnya lagi? <a href="/#katalog" class="underline hover:text-[var(--color-ink)]">Kembali ke katalog tema</a>
+    </p>
+  </main>
+
+  <script>
+    import { getStoredUtmLabel, trackEvent } from '../lib/analytics';
+
+    const form = document.getElementById('order-form') as HTMLFormElement | null;
+    const themeSelect = document.getElementById('theme-select') as HTMLSelectElement | null;
+    const tierSelect = document.getElementById('tier-select') as HTMLSelectElement | null;
+    const musicSelect = document.getElementById('music-select') as HTMLSelectElement | null;
+    const addonInputs = document.querySelectorAll<HTMLInputElement>('input[name="addon"]');
+    const totalDisplay = document.getElementById('order-total-display');
+    const breakdownEl = document.getElementById('order-breakdown');
+    const copyBtn = document.getElementById('copy-order-btn');
+
+    const formatIdr = (num: number) => `Rp${num.toLocaleString('id-ID')}`;
+
+    const params = new URLSearchParams(window.location.search);
+    const temaParam = params.get('tema');
+    const paketParam = params.get('paket');
+    if (temaParam && themeSelect) {
+      const hasOpt = Array.from(themeSelect.options).some((o) => o.value === temaParam);
+      if (hasOpt) themeSelect.value = temaParam;
+    }
+    if (paketParam && tierSelect) {
+      const hasOpt = Array.from(tierSelect.options).some((o) => o.value === paketParam);
+      if (hasOpt) tierSelect.value = paketParam;
+    }
+
+    const computeOrder = () => {
+      const selectedTierOpt = tierSelect?.selectedOptions[0];
+      const basePrice = Number(selectedTierOpt?.dataset.price || 179000);
+      const tierLabel = selectedTierOpt?.textContent?.trim() || 'Signature Ilustrasi';
+
+      const selectedAddons: { name: string; price: number }[] = [];
+      addonInputs.forEach((input) => {
+        if (input.checked) {
+          selectedAddons.push({
+            name: input.dataset.addonName || input.value,
+            price: Number(input.dataset.addonPrice || 0),
+          });
+        }
+      });
+
+      const addonsTotal = selectedAddons.reduce((sum, item) => sum + item.price, 0);
+      const grandTotal = basePrice + addonsTotal;
+
+      if (totalDisplay) totalDisplay.textContent = formatIdr(grandTotal);
+      if (breakdownEl) {
+        breakdownEl.textContent =
+          selectedAddons.length > 0
+            ? `${tierLabel} + ${selectedAddons.length} add-on terpilih`
+            : `${tierLabel} (tanpa add-on tambahan)`;
+      }
+
+      return { tierLabel, selectedAddons, grandTotal };
+    };
+
+    const buildSummaryText = () => {
+      if (!form) return '';
+      const data = new FormData(form);
+      const brandName = form.dataset.brandName || 'TautJanji';
+      const bride = String(data.get('bride') || '-').trim();
+      const groom = String(data.get('groom') || '-').trim();
+      const date = String(data.get('date') || '-').trim();
+      const city = String(data.get('city') || '-').trim();
+      const themeLabel = themeSelect?.selectedOptions[0]?.textContent?.trim() || '-';
+      const musicLabel = musicSelect?.value || '-';
+      const notes = String(data.get('notes') || '').trim();
+      const { tierLabel, selectedAddons, grandTotal } = computeOrder();
+      const utmLabel = getStoredUtmLabel();
+
+      const lines = [
+        `Halo ${brandName}, saya ingin pesan undangan pernikahan digital:`,
+        '',
+        `• Mempelai: ${bride} & ${groom}`,
+        `• Tanggal Acara: ${date}`,
+        `• Kota: ${city}`,
+        `• Tema: ${themeLabel}`,
+        `• Paket: ${tierLabel}`,
+        `• Musik Latar: ${musicLabel}`,
+      ];
+
+      if (selectedAddons.length > 0) {
+        lines.push(`• Add-On: ${selectedAddons.map((a) => `${a.name} (+${formatIdr(a.price)})`).join(', ')}`);
+      }
+      lines.push(`• Estimasi Total: ${formatIdr(grandTotal)}`);
+      if (notes) lines.push(`• Catatan: ${notes}`);
+      if (utmLabel) lines.push(`• Sumber Info: ${utmLabel}`);
+      lines.push('', 'Mohon info langkah selanjutnya ya, terima kasih!');
+      return lines.join('\n');
+    };
+
+    computeOrder();
+    tierSelect?.addEventListener('change', computeOrder);
+    addonInputs.forEach((input) => input.addEventListener('change', computeOrder));
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const { grandTotal } = computeOrder();
+      trackEvent('StartOrder', { value: grandTotal, currency: 'IDR' });
+      const waNumber = form.dataset.waNumber || '6281234567890';
+      const message = buildSummaryText();
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const message = buildSummaryText();
+      const original = copyBtn.textContent || 'Salin Format Pesanan';
+      try {
+        await navigator.clipboard.writeText(message);
+        copyBtn.textContent = 'Format Pesanan Tersalin ✓';
+        window.setTimeout(() => {
+          copyBtn.textContent = original;
+        }, 2000);
+      } catch {
+        copyBtn.textContent = 'Gagal menyalin';
+        window.setTimeout(() => {
+          copyBtn.textContent = original;
+        }, 1600);
+      }
+    });
+  </script>
+</BaseLayout>

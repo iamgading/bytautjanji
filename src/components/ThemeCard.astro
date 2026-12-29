@@ -1,0 +1,145 @@
+---
+import type { ThemeMeta } from '../data/themes';
+
+interface Props {
+  theme: ThemeMeta;
+}
+
+const { theme } = Astro.props;
+const isMatboard = theme.layoutStyle === 'matboard';
+---
+
+<article
+  data-theme-card
+  data-category={theme.category}
+  class="group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-hairline)] bg-[var(--color-paper)] transition-transform duration-300 hover:-translate-y-0.5"
+>
+  {isMatboard ? (
+    <!-- Framed Matboard Editorial Layout for Real Photography (faces never obscured by text) -->
+    <a
+      href={`/demo/${theme.slug}?to=Budi+Santoso&preview=1`}
+      class="relative flex aspect-[3/4] w-full flex-col justify-between overflow-hidden px-5 pt-5 pb-4"
+      style={`background-color: ${theme.tokens.bg};`}
+      aria-label={`Lihat demo tema ${theme.name}`}
+    >
+      <div class="text-center">
+        <span
+          class="text-[9px] font-medium tracking-[0.24em] uppercase"
+          style={`color: ${theme.tokens.muted};`}
+        >
+          Undangan Pernikahan
+        </span>
+        <p
+          class="font-editorial mt-1 text-[28px] font-semibold leading-none"
+          style={`color: ${theme.tokens.text};`}
+        >
+          {theme.demoCouple}
+        </p>
+      </div>
+
+      <div class="stationery-shadow mt-3.5 flex-1 overflow-hidden rounded-[3px] border border-[var(--color-hairline)]/80 bg-white p-2">
+        <div class="h-full w-full overflow-hidden">
+          <img
+            src={theme.coverImage}
+            alt={`Foto prewedding asli tema ${theme.name}`}
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        </div>
+      </div>
+
+      <div class="mt-3 flex items-center justify-between gap-2">
+        <span class="rounded-full border border-black/10 bg-white/95 px-2.5 py-0.5 text-[10px] font-medium text-[var(--color-ink)]">
+          {theme.categoryLabel}
+        </span>
+        {theme.highlightBadge && (
+          <span class="rounded-full bg-[var(--color-ink)] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--color-ivory)]">
+            {theme.highlightBadge}
+          </span>
+        )}
+      </div>
+    </a>
+  ) : (
+    <!-- Illustrated Stationery Layout -->
+    <a
+      href={`/demo/${theme.slug}?to=Budi+Santoso&preview=1`}
+      class="relative block aspect-[3/4] w-full overflow-hidden bg-[var(--color-linen)]"
+      aria-label={`Lihat demo tema ${theme.name}`}
+    >
+      <img
+        src={theme.coverImage}
+        alt={`Ilustrasi undangan pernikahan tema ${theme.name}`}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
+      />
+
+      <div class="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center px-5 pt-6 text-center">
+        <span
+          class="text-[10px] font-medium tracking-[0.22em] uppercase"
+          style={`color: ${theme.tokens.muted};`}
+        >
+          Undangan Pernikahan
+        </span>
+        <p
+          class="font-editorial mt-1 text-3xl font-semibold leading-none"
+          style={`color: ${theme.tokens.text};`}
+        >
+          {theme.demoCouple}
+        </p>
+      </div>
+
+      <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+        <span class="rounded-full border border-black/8 bg-white/92 px-3 py-1 text-[11px] font-medium text-[var(--color-ink)] backdrop-blur-sm">
+          {theme.categoryLabel}
+        </span>
+        {theme.highlightBadge && (
+          <span
+            class:list={[
+              'rounded-full px-3 py-1 text-[10px] font-semibold tracking-wide',
+              theme.hasAdventure
+                ? 'bg-[var(--color-ink)] text-[var(--color-ivory)]'
+                : 'bg-[var(--color-sage)] text-[var(--color-ivory)]',
+            ]}
+          >
+            {theme.highlightBadge}
+          </span>
+        )}
+      </div>
+    </a>
+  )}
+
+  <div class="flex flex-1 flex-col p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="font-editorial text-2xl font-semibold leading-tight text-[var(--color-ink)]">
+          {theme.name}
+        </h3>
+        <p class="mt-0.5 text-xs text-[var(--color-ink-soft)]">{theme.subtitle}</p>
+      </div>
+      <span class="shrink-0 text-xs font-medium text-[var(--color-sage-dark)]">
+        {theme.startingPrice}
+      </span>
+    </div>
+
+    <p class="mt-3 text-xs leading-relaxed text-[var(--color-ink-soft)]">
+      Cocok untuk: {theme.bestFor}
+    </p>
+
+    <div class="mt-5 grid grid-cols-2 gap-2.5 pt-2">
+      <a
+        href={`/demo/${theme.slug}?to=Budi+Santoso&preview=1`}
+        class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--color-ink)]/20 bg-transparent px-3 text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink)] hover:bg-[var(--color-linen)]"
+      >
+        {theme.hasAdventure ? 'Mainkan Demo' : 'Coba Demo'}
+      </a>
+      <a
+        href={`/pesan?tema=${theme.slug}&paket=${theme.recommendedTier}`}
+        class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--color-sage)] px-3 text-xs font-medium text-[var(--color-ivory)] transition-colors hover:bg-[var(--color-sage-dark)]"
+      >
+        Pakai Tema
+      </a>
+    </div>
+  </div>
+</article>
